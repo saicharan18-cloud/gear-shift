@@ -1,0 +1,1 @@
+{"note":"Six small gearboxes, each as its gear ratios.","gearboxes":[{"gearbox":"P1","ratios":[2.0,0.5]},{"gearbox":"P2","ratios":[4.0,0.25]},{"gearbox":"P3","ratios":[2.5,1.0,0.4]},{"gearbox":"P4","ratios":[5.0,2.0,0.5,0.2]},{"gearbox":"P5","ratios":[1.6,0.625,-1.0]},{"gearbox":"P6","ratios":[8.0,3.2,0.3125,0.125]}]}

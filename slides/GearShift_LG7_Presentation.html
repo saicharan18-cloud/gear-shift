@@ -1,0 +1,2056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GearShift: The Two-Way Gearbox Engine — LG-7 Presentation</title>
+<style>
+  :root {
+    --navy: #0f1b2d;
+    --navy-2: #16263f;
+    --slate: #243854;
+    --gold: #e59822;
+    --gold-soft: #fdf4e3;
+    --teal: #129489;
+    --teal-soft: #e6f6f4;
+    --red: #c93b3b;
+    --red-soft: #fdecec;
+    --blue: #2563eb;
+    --blue-soft: #eaf1ff;
+    --purple: #6d28d9;
+    --purple-soft: #f2ecff;
+    --green: #15803d;
+    --green-soft: #e8f7ee;
+    --ink: #172235;
+    --muted: #52627a;
+    --line: #d7e0eb;
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --mono: "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace;
+    --sans: "Segoe UI", Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #0a121f;
+    font-family: var(--sans);
+    color: var(--ink);
+    overflow: hidden;
+  }
+
+  /* Stage */
+  #stage {
+    position: fixed;
+    inset: 0 0 48px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+
+  .slide {
+    display: none;
+    width: 1280px;
+    height: 720px;
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: 16 / 9;
+    background: var(--bg);
+    border-radius: 10px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    position: relative;
+    overflow: hidden;
+    flex-direction: column;
+    padding: 34px 48px 46px 48px;
+  }
+
+  .slide.active { display: flex; }
+
+  /* Dark theme slides (1, 27, 30) */
+  .slide.dark {
+    background: linear-gradient(135deg, #0d1726 0%, #162944 65%, #1d3557 100%);
+    color: #f4f7fb;
+  }
+  .slide.dark::after {
+    content: "";
+    position: absolute;
+    right: -120px;
+    bottom: -120px;
+    width: 460px;
+    height: 460px;
+    border-radius: 50%;
+    border: 42px solid rgba(229, 152, 34, 0.08);
+    pointer-events: none;
+  }
+
+  /* Top accent stripe */
+  .slide::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: var(--accent, var(--gold));
+  }
+
+  /* Header */
+  .s-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 12px;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: var(--accent-soft, var(--gold-soft));
+    color: var(--accent, #9a6100);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+  }
+  .slide.dark .pill {
+    background: rgba(229, 152, 34, 0.16);
+    color: #fbbf24;
+    border-color: rgba(251, 191, 36, 0.35);
+  }
+
+  .status {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.03em;
+  }
+  .status.ok { background: var(--green-soft); color: var(--green); }
+  .status.warn { background: #fef3c7; color: #92400e; }
+
+  h1.title-main {
+    font-size: 54px;
+    line-height: 1.08;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: #ffffff;
+    margin-bottom: 14px;
+  }
+  h2.s-title {
+    font-size: 31px;
+    line-height: 1.15;
+    font-weight: 800;
+    color: var(--navy);
+    letter-spacing: -0.015em;
+    margin-bottom: 18px;
+  }
+  .slide.dark h2.s-title { color: #ffffff; }
+
+  .s-sub {
+    font-size: 15px;
+    color: var(--muted);
+    margin: -10px 0 18px 0;
+  }
+  .slide.dark .s-sub { color: #cbd5e1; }
+
+  /* Body layouts */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.18fr 0.82fr;
+    gap: 24px;
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+  }
+  .grid-2-even {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+  }
+  .grid-2-wide-r {
+    display: grid;
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: 24px;
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .grid-5 {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px;
+    box-shadow: 0 2px 8px rgba(15, 27, 45, 0.04);
+  }
+  .slide.dark .card {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #eef3f9;
+  }
+  .card h3 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent, var(--navy));
+    margin-bottom: 8px;
+    font-weight: 800;
+  }
+  .slide.dark .card h3 { color: #fbbf24; }
+
+  /* Bullet list */
+  ul.pts {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  ul.pts li {
+    position: relative;
+    padding-left: 18px;
+    font-size: 16px;
+    line-height: 1.42;
+    color: var(--ink);
+  }
+  .slide.dark ul.pts li { color: #e2e8f0; }
+  ul.pts li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent, var(--gold));
+  }
+  ul.pts.sm li { font-size: 14.5px; line-height: 1.38; }
+
+  /* Hero stat box */
+  .hero {
+    background: linear-gradient(145deg, var(--navy) 0%, var(--slate) 100%);
+    color: #fff;
+    border-radius: 12px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    border-bottom: 5px solid var(--accent, var(--gold));
+  }
+  .hero .big {
+    font-size: 56px;
+    font-weight: 800;
+    line-height: 1;
+    color: #fbbf24;
+    letter-spacing: -0.02em;
+  }
+  .hero .big.sm { font-size: 40px; }
+  .hero .lbl {
+    margin-top: 8px;
+    font-size: 14px;
+    color: #dbe4f0;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  /* Code / terminal output box */
+  .term {
+    background: #0d1624;
+    color: #e2e8f0;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.5;
+    padding: 13px 16px;
+    border-radius: 8px;
+    border-left: 4px solid var(--accent, var(--gold));
+    white-space: pre-wrap;
+    overflow: hidden;
+  }
+  .term .k { color: #fbbf24; font-weight: 700; }
+  .term .g { color: #4ade80; }
+  .term .r { color: #f87171; }
+  .term .c { color: #94a3b8; }
+
+  /* Inline code */
+  code {
+    font-family: var(--mono);
+    font-size: 0.9em;
+    background: #eef2f7;
+    color: #163056;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  .slide.dark code {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fde68a;
+  }
+
+  /* Compact table */
+  table.tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+  table.tbl th {
+    background: var(--navy);
+    color: #fff;
+    text-align: left;
+    padding: 8px 10px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  table.tbl td {
+    padding: 7px 10px;
+    border-top: 1px solid var(--line);
+    vertical-align: top;
+  }
+  table.tbl tr:nth-child(even) td { background: #f8fafc; }
+
+  /* Chain flow (ticket achievement slides) */
+  .chain {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 4px 0 8px 0;
+    flex-wrap: nowrap;
+  }
+  .chain .node {
+    flex: 1;
+    background: #fff;
+    border: 2px solid var(--accent, var(--gold));
+    border-radius: 10px;
+    padding: 12px 10px;
+    text-align: center;
+    box-shadow: 0 3px 10px rgba(15, 27, 45, 0.06);
+  }
+  .chain .node .tid {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--accent, var(--navy));
+  }
+  .chain .node .tdesc {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 3px;
+    line-height: 1.25;
+  }
+  .chain .arrow {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--accent, var(--gold));
+    flex-shrink: 0;
+  }
+
+  /* Math highlight box */
+  .math-box {
+    background: var(--accent-soft, var(--gold-soft));
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-left: 4px solid var(--accent, var(--gold));
+    border-radius: 8px;
+    padding: 11px 14px;
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--navy);
+    font-weight: 600;
+  }
+
+  /* Note / caveat banner */
+  .note {
+    background: #fff8e6;
+    border: 1px solid #f2d58b;
+    border-left: 4px solid #d97706;
+    border-radius: 7px;
+    padding: 9px 13px;
+    font-size: 13px;
+    color: #78350f;
+    line-height: 1.35;
+  }
+
+  /* Footer */
+  .s-foot {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 36px;
+    padding: 0 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+    color: #64748b;
+    border-top: 1px solid rgba(15, 27, 45, 0.08);
+    background: rgba(255, 255, 255, 0.55);
+  }
+  .slide.dark .s-foot {
+    color: #94a3b8;
+    background: rgba(0, 0, 0, 0.2);
+    border-top-color: rgba(255, 255, 255, 0.08);
+  }
+
+  /* Controls bar */
+  #bar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    height: 48px;
+    background: #0d1624;
+    border-top: 1px solid #1e2f47;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    color: #cbd5e1;
+    font-size: 13px;
+    z-index: 50;
+  }
+  #bar .group { display: flex; align-items: center; gap: 8px; }
+  #bar button {
+    background: #1b2c44;
+    color: #f1f5f9;
+    border: 1px solid #2e4566;
+    border-radius: 6px;
+    padding: 5px 11px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--sans);
+  }
+  #bar button:hover { background: #263d5d; }
+  #bar button.active { background: var(--gold); color: #0f1b2d; border-color: var(--gold); }
+  #progress {
+    width: 180px;
+    height: 5px;
+    background: #1e2f47;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  #progress > div {
+    height: 100%;
+    background: var(--gold);
+    width: 3.3%;
+    transition: width 0.2s ease;
+  }
+
+  /* Speaker notes drawer */
+  #notes {
+    position: fixed;
+    right: 16px;
+    bottom: 60px;
+    width: 460px;
+    max-width: calc(100vw - 32px);
+    max-height: 220px;
+    overflow-y: auto;
+    background: rgba(15, 27, 45, 0.96);
+    color: #e2e8f0;
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13.5px;
+    line-height: 1.48;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+    display: none;
+    z-index: 60;
+  }
+  #notes.open { display: block; }
+  #notes h4 {
+    color: #fbbf24;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+
+  /* Overview grid */
+  #overview {
+    position: fixed;
+    inset: 0 0 48px 0;
+    background: rgba(8, 14, 24, 0.96);
+    padding: 24px;
+    overflow-y: auto;
+    display: none;
+    z-index: 55;
+  }
+  #overview.open { display: block; }
+  #ov-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .ov-item {
+    background: #132136;
+    border: 1px solid #284061;
+    border-radius: 8px;
+    padding: 11px 12px;
+    cursor: pointer;
+    color: #e2e8f0;
+    transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+  .ov-item:hover { transform: translateY(-2px); border-color: var(--gold); }
+  .ov-item.current { border: 2px solid var(--gold); background: #1a2d49; }
+  .ov-item .ov-n { font-size: 11px; color: #fbbf24; font-weight: 700; text-transform: uppercase; }
+  .ov-item .ov-t { font-size: 13px; font-weight: 700; margin-top: 4px; line-height: 1.25; }
+  .ov-item .ov-s { font-size: 11px; color: #94a3b8; margin-top: 4px; }
+
+  /* Part theme accent variables */
+  .t-proj { --accent: #e59822; --accent-soft: #fdf4e3; }
+  .t-p1   { --accent: #1d4ed8; --accent-soft: #eaf1ff; }
+  .t-p2   { --accent: #0f766e; --accent-soft: #e6f6f4; }
+  .t-p3   { --accent: #b45309; --accent-soft: #fef3e2; }
+  .t-p4   { --accent: #6d28d9; --accent-soft: #f2ecff; }
+  .t-p5   { --accent: #15803d; --accent-soft: #e8f7ee; }
+
+  /* Print to 16:9 PDF */
+  @media print {
+    @page { size: 13.333in 7.5in; margin: 0; }
+    html, body {
+      background: #fff !important;
+      overflow: visible !important;
+      height: auto !important;
+    }
+    #stage {
+      position: static !important;
+      display: block !important;
+      padding: 0 !important;
+    }
+    #bar, #notes, #overview { display: none !important; }
+    .slide {
+      display: flex !important;
+      width: 13.333in !important;
+      height: 7.5in !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      page-break-after: always;
+      break-after: page;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .slide:last-of-type { page-break-after: auto; break-after: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div id="stage">
+
+<!-- ==================== SLIDE 1: TITLE ==================== -->
+<section class="slide dark t-proj active" data-title="Title" data-speaker="Team LG-7" data-note="Welcome the panel. Introduce GearShift: the two-way gearbox engine built by Team LG-7 for GearShift Conveyors Pvt. Ltd., Raichur. Mention the 5-member split and our live Python/NumPy demo at the end.">
+  <div class="s-meta">
+    <span class="pill">Team LG-7 • Project Presentation</span>
+    <span class="status ok">15 / 15 Code Tickets Merged</span>
+  </div>
+  <div style="flex:1; display:flex; flex-direction:column; justify-content:center; max-width:960px;">
+    <div style="font-size:15px; font-weight:700; color:#fbbf24; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:10px;">Linear Algebra Essentials • Modules 8 &amp; 9</div>
+    <h1 class="title-main">GearShift:<br>the two-way gearbox engine</h1>
+    <p style="font-size:21px; color:#cbd5e1; line-height:1.4; max-width:800px; margin-bottom:28px;">
+      Automated symmetry checks, reciprocal-equation solving, root verification, and rice-mill speed matching for <strong>GearShift Conveyors Pvt. Ltd.</strong> (Imran Sheikh, Chief Engineer).
+    </p>
+    <div class="grid-5" style="margin-top:8px;">
+      <div class="card" style="padding:12px 13px;">
+        <div style="font-size:11px; color:#60a5fa; font-weight:800;">PART 1 • LEAD</div>
+        <div style="font-size:13.5px; font-weight:700; margin-top:4px;">Bezawada Satya Rugved</div>
+        <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">gearboxes.py</div>
+      </div>
+      <div class="card" style="padding:12px 13px;">
+        <div style="font-size:11px; color:#2dd4bf; font-weight:800;">PART 2</div>
+        <div style="font-size:13.5px; font-weight:700; margin-top:4px;">B Ravi Teja</div>
+        <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">reciprocal.py</div>
+      </div>
+      <div class="card" style="padding:12px 13px;">
+        <div style="font-size:11px; color:#fbbf24; font-weight:800;">PART 3</div>
+        <div style="font-size:13.5px; font-weight:700; margin-top:4px;">Agolu Sai Charan</div>
+        <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">substitution.py</div>
+      </div>
+      <div class="card" style="padding:12px 13px;">
+        <div style="font-size:11px; color:#c4b5fd; font-weight:800;">PART 4</div>
+        <div style="font-size:13.5px; font-weight:700; margin-top:4px;">Kyama Ramacharan Teja</div>
+        <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">transforms.py</div>
+      </div>
+      <div class="card" style="padding:12px 13px;">
+        <div style="font-size:11px; color:#4ade80; font-weight:800;">PART 5</div>
+        <div style="font-size:13.5px; font-weight:700; margin-top:4px;">Gangula Vignesh</div>
+        <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">verify.py</div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>GearShift Conveyors Pvt. Ltd. (fictional client, Raichur)</span><span>Slide 1 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 2: OBJECTIVE ==================== -->
+<section class="slide t-proj" data-title="Objective" data-speaker="Bezawada Satya Rugved" data-note="Read the one-line problem clearly: mills load and unload on the same belt, so every gear ratio r needs its reverse 1/r. Highlight the 3 sprints and what success looks like for Imran.">
+  <div class="s-meta">
+    <span class="pill">Opening • Whole Project</span>
+    <span class="status ok">Team Lead Overview</span>
+  </div>
+  <h2 class="s-title">Objective</h2>
+  <p class="s-sub">A conveyor maker whose belts must run both ways, and whose catalogue cannot say which gearboxes can.</p>
+  <div class="grid-2">
+    <div class="col">
+      <div class="card">
+        <h3>The Problem (Raichur Rice Mills)</h3>
+        <ul class="pts sm">
+          <li><strong>GearShift Conveyors Pvt. Ltd.</strong> (fictional, est. 2009) builds conveyor belts and gearboxes for rice mills around Raichur.</li>
+          <li>Mills load and unload on the same belt — so every forward ratio <code>r</code> needs a matching reverse ratio <code>1/r</code>.</li>
+          <li>Some catalogue gearboxes cannot run both ways, and engineers previously checked speeds <strong>by hand</strong>.</li>
+        </ul>
+      </div>
+      <div class="card" style="flex:1;">
+        <h3>What a Good Result Looks Like</h3>
+        <ul class="pts sm">
+          <li>Automatically flag every catalogue gearbox that is <strong>not two-way</strong>.</li>
+          <li>Solve gearbox equations accurately with <strong>reciprocal-equation substitution</strong>, not guesswork.</li>
+          <li>Match real mill speed requests within <strong>±5%</strong> and design new two-way gearboxes on demand.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col">
+      <div class="hero" style="padding:18px;">
+        <div class="big">40 → 32</div>
+        <div class="lbl">40 catalogue gearboxes audited;<br>32 confirmed two-way, 8 flagged</div>
+      </div>
+      <div class="card" style="flex:1;">
+        <h3>Three Sprints Delivered</h3>
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:4px;">
+          <div style="border-left:4px solid #1d4ed8; padding:6px 10px; background:#f1f5ff; border-radius:4px;">
+            <strong>Sprint 1: Speeds as roots</strong><br>
+            <span style="font-size:12.5px; color:var(--muted);">GS-1 to GS-5 • equations, reciprocity, pairs, transforms, Imran's note</span>
+          </div>
+          <div style="border-left:4px solid #0f766e; padding:6px 10px; background:#ecf8f6; border-radius:4px;">
+            <strong>Sprint 2: Every gearbox in the catalogue</strong><br>
+            <span style="font-size:12.5px; color:var(--muted);">GS-6 to GS-11 • 40-box audit, unit roots, quartics, scaling, checks</span>
+          </div>
+          <div style="border-left:4px solid #e59822; padding:6px 10px; background:#fdf4e3; border-radius:4px;">
+            <strong>Sprint 3: Design the two-way gearbox</strong><br>
+            <span style="font-size:12.5px; color:var(--muted);">GS-12 to GS-17 • designer, sextics, full solver, feasibility, report</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>GearShift • Objective</span><span>Slide 2 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 3: CASE STUDY & LITERATURE SURVEY ==================== -->
+<section class="slide t-proj" data-title="Case study and literature survey" data-speaker="Bezawada Satya Rugved" data-note="Connect each Linear Algebra Essentials topic (Modules 8 & 9) directly to the file in gearshift/ that implements it, and cite both the course modules and standard Theory of Equations textbooks.">
+  <div class="s-meta">
+    <span class="pill">Opening • Whole Project</span>
+    <span class="status ok">Modules 8 &amp; 9</span>
+  </div>
+  <h2 class="s-title">Case study and literature survey</h2>
+  <p class="s-sub">GearShift Conveyors turns a mechanical rice-mill constraint into Theory of Equations.</p>
+  <div class="grid-2-wide-r">
+    <div class="col">
+      <div class="card">
+        <h3>The Industrial Case</h3>
+        <ul class="pts sm">
+          <li>Rice mills need reversible loading/unloading belts driven at <code>60 × ratio</code> m/min.</li>
+          <li>If <code>r</code> is in the gearbox without <code>1/r</code>, reversing the belt fails to match speed.</li>
+          <li>Polynomial symmetry exposes two-way capability <strong>without solving</strong> every gearbox first.</li>
+        </ul>
+      </div>
+      <div class="card" style="flex:1;">
+        <h3>References &amp; Literature</h3>
+        <ul class="pts sm">
+          <li><strong>Course Modules 8 &amp; 9:</strong> Linear Algebra Essentials — <em>Theory of Equations: formation, transformation, reciprocal equations</em>.</li>
+          <li><strong>Hall &amp; Knight:</strong> <em>Higher Algebra</em> (Ch. Theory of Equations &amp; Reciprocal Equations).</li>
+          <li><strong>Burnside &amp; Panton:</strong> <em>The Theory of Equations</em> (roots, symmetric coefficients &amp; transformations).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col">
+      <table class="tbl" style="flex:1;">
+        <thead>
+          <tr><th>Math Topic</th><th>What It Is (One Line)</th><th>Used In</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Formation from roots</strong></td><td>Build <code>Π(x − rᵢ)</code> with highest power first</td><td>Part 1 (<code>gearboxes.py</code>)</td></tr>
+          <tr><td><strong>Reciprocal symmetry</strong></td><td><code>cᵢ = cₙ₋ᵢ</code> (sym.) or <code>cᵢ = −cₙ₋ᵢ</code> (anti-sym.)</td><td>Part 2 (<code>reciprocal.py</code>)</td></tr>
+          <tr><td><strong>Unit root removal</strong></td><td>Divide out guaranteed root <code>1</code> or <code>−1</code></td><td>Part 2 (<code>reciprocal.py</code>)</td></tr>
+          <tr><td><strong>Substitution <code>y = x + 1/x</code></strong></td><td>Halve even degree <code>2m → m</code>, solve back</td><td>Parts 2 &amp; 3 (<code>substitution.py</code>)</td></tr>
+          <tr><td><strong>Root transforms</strong></td><td>Reverse coeffs (<code>1/r</code>), flip signs (<code>−r</code>), scale (<code>kr</code>)</td><td>Part 4 (<code>transforms.py</code>)</td></tr>
+          <tr><td><strong>Complex conjugates</strong></td><td>Non-real roots come in <code>a ± bi</code> pairs</td><td>Part 4 (<code>transforms.py</code>)</td></tr>
+          <tr><td><strong>Residuals &amp; IVT</strong></td><td>Check <code>|p(x)| ≈ 0</code> and sign-change crossings</td><td>Part 5 (<code>verify.py</code>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="s-foot"><span>GearShift • Case study &amp; literature survey</span><span>Slide 3 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 4: HOW THE SYSTEM FITS TOGETHER ==================== -->
+<section class="slide t-proj" data-title="How the system fits together" data-speaker="Bezawada Satya Rugved" data-note="Walk left to right: client CSV/JSON data enters, shared.py enforces 5 common rules, the 5 independent modules process their tickets, and demo.py prints every answer.">
+  <div class="s-meta">
+    <span class="pill">Opening • Architecture</span>
+    <span class="status ok">Python 3.10+ &amp; NumPy</span>
+  </div>
+  <h2 class="s-title">How the system fits together</h2>
+  <p class="s-sub">One file per teammate, one shared contract (<code>gearshift/shared.py</code>), zero merge conflicts.</p>
+  <div class="card" style="padding:14px 16px; margin-bottom:14px;">
+    <svg viewBox="0 0 1160 275" width="100%" height="260" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+      <!-- Background lanes -->
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+        </marker>
+      </defs>
+      <!-- Left: data/ -->
+      <rect x="8" y="30" width="190" height="215" rx="10" fill="#0f1b2d"/>
+      <text x="103" y="58" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="800">CLIENT DATA (data/)</text>
+      <g font-size="11.5" fill="#e2e8f0" font-family="Consolas, monospace">
+        <text x="24" y="86">gearboxes.csv (40)</text>
+        <text x="24" y="108">mill_requests.csv (25)</text>
+        <text x="24" y="130">two_way.json (32)</text>
+        <text x="24" y="152">test_polynomials (20)</text>
+        <text x="24" y="174">test_equations (30)</text>
+        <text x="24" y="196">proposed_equations (12)</text>
+        <text x="24" y="218">+ 9 more JSON files</text>
+      </g>
+
+      <!-- Arrows in -->
+      <line x1="198" y1="138" x2="246" y2="138" stroke="#475569" stroke-width="2.5" marker-end="url(#arr)"/>
+
+      <!-- Center: 5 parts stack -->
+      <rect x="252" y="10" width="600" height="255" rx="12" fill="#eef2f7" stroke="#cbd5e1" stroke-width="1.5"/>
+      <text x="552" y="30" text-anchor="middle" fill="#334155" font-size="11.5" font-weight="800" letter-spacing="0.06em">GEARSHIFT PACKAGE  •  SHARED RULES IN shared.py (READ-ONLY)</text>
+
+      <!-- 5 boxes -->
+      <rect x="268" y="42" width="568" height="37" rx="6" fill="#eaf1ff" stroke="#1d4ed8" stroke-width="1.5"/>
+      <text x="284" y="65" fill="#1e3a8a" font-size="12.5" font-weight="800">Part 1: gearboxes.py</text>
+      <text x="455" y="65" fill="#334155" font-size="12">Equations, 40-box audit, two-way designer — Bezawada Satya Rugved (lead)</text>
+
+      <rect x="268" y="86" width="568" height="37" rx="6" fill="#e6f6f4" stroke="#0f766e" stroke-width="1.5"/>
+      <text x="284" y="109" fill="#115e59" font-size="12.5" font-weight="800">Part 2: reciprocal.py</text>
+      <text x="455" y="109" fill="#334155" font-size="12">Classify symmetry, remove ±1, sextics — B Ravi Teja</text>
+
+      <rect x="268" y="130" width="568" height="37" rx="6" fill="#fef3e2" stroke="#b45309" stroke-width="1.5"/>
+      <text x="284" y="153" fill="#92400e" font-size="12.5" font-weight="800">Part 3: substitution.py</text>
+      <text x="455" y="153" fill="#334155" font-size="12">Sum pairs, quartics, degree 2–6 solver — Agolu Sai Charan</text>
+
+      <rect x="268" y="174" width="568" height="37" rx="6" fill="#f2ecff" stroke="#6d28d9" stroke-width="1.5"/>
+      <text x="284" y="197" fill="#5b21b6" font-size="12.5" font-weight="800">Part 4: transforms.py</text>
+      <text x="455" y="197" fill="#334155" font-size="12">1/r reverse, −r negate, kr scale, non-real — Kyama Ramacharan Teja</text>
+
+      <rect x="268" y="218" width="568" height="37" rx="6" fill="#e8f7ee" stroke="#15803d" stroke-width="1.5"/>
+      <text x="284" y="241" fill="#166534" font-size="12.5" font-weight="800">Part 5: verify.py</text>
+      <text x="455" y="241" fill="#334155" font-size="12">Residuals, sign changes, 25-mill matching — Gangula Vignesh</text>
+
+      <!-- Arrows out -->
+      <line x1="852" y1="138" x2="900" y2="138" stroke="#475569" stroke-width="2.5" marker-end="url(#arr)"/>
+
+      <!-- Right: outputs -->
+      <rect x="906" y="30" width="244" height="215" rx="10" fill="#0f1b2d"/>
+      <text x="1028" y="58" text-anchor="middle" fill="#4ade80" font-size="13" font-weight="800">OUTPUTS (demo.py)</text>
+      <g font-size="12" fill="#e2e8f0">
+        <text x="926" y="90">• 32 two-way, 8 flagged</text>
+        <text x="926" y="116">• New two-way equations</text>
+        <text x="926" y="142">• All roots (largest first)</text>
+        <text x="926" y="168">• 4 unbuildable proposals</text>
+        <text x="926" y="194">• 21/25 mill requests met</text>
+        <text x="926" y="220">• Writeups GS-5, 11, 16, 17</text>
+      </g>
+    </svg>
+  </div>
+  <div class="grid-3">
+    <div class="card" style="padding:11px 14px;"><strong>Tools:</strong> Python 3.10+ &amp; NumPy only (no pandas/SciPy/sklearn)</div>
+    <div class="card" style="padding:11px 14px;"><strong>Shared constants:</strong> <code>BASE_SPEED=60</code>, <code>PAIR_TOL=0.001</code>, <code>MATCH_LIMIT=5%</code></div>
+    <div class="card" style="padding:11px 14px;"><strong>Entry points:</strong> <code>python demo.py</code> &amp; <code>python check_project.py</code></div>
+  </div>
+  <div class="s-foot"><span>GearShift • System Architecture</span><span>Slide 4 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 5: GS-1 ==================== -->
+<section class="slide t-p1" data-title="GS-1: A gearbox's equation from its gear ratios" data-speaker="Bezawada Satya Rugved" data-note="Explain that GS-1 sets the representation every other part depends on: highest-power-first coefficients and sorted_roots with BASE_SPEED = 60 m/min. Mention the difficulty of keeping plain Python floats vs NumPy float64 types.">
+  <div class="s-meta">
+    <span class="pill">Part 1 • Bezawada Satya Rugved • gearshift/gearboxes.py</span>
+    <span class="status ok">Finished &amp; Merged</span>
+  </div>
+  <h2 class="s-title">GS-1, A gearbox's equation from its gear ratios</h2>
+  <p class="s-sub">Imran's engineers think in ratios; our engine works on the polynomial equation.</p>
+  <div class="grid-2">
+    <div class="col">
+      <div class="card">
+        <h3>What I Built (<code>GS-1</code>)</h3>
+        <ul class="pts sm">
+          <li><code>equation_from_ratios(ratios)</code>: builds <code>(x − r₁)(x − r₂)…</code> using <code>np.poly</code>, returning plain floats highest power first.</li>
+          <li><code>ratios_from_equation(coeffs)</code>: recovers roots with <code>np.roots</code> and orders them via <code>shared.sorted_roots</code>.</li>
+          <li><code>belt_speeds(ratios)</code>: computes <code>60 × ratio</code> (m/min), sorted fastest first.</li>
+        </ul>
+      </div>
+      <div class="card" style="flex:1;">
+        <h3>Difficulty &amp; How I Checked It</h3>
+        <ul class="pts sm">
+          <li><strong>Difficulty:</strong> <code>np.poly</code> returns NumPy scalars (<code>np.float64</code>) and tiny imaginary noise — wrapped outputs in <code>float()</code> and <code>shared.sorted_roots()</code>.</li>
+          <li><strong>Check:</strong> Round-tripped all 6 practice gearboxes (<code>P1–P6</code>) and verified belt speeds on <code>G01</code> (<code>Paddy Loader 1</code>).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col">
+      <div class="hero" style="padding:18px;">
+        <div class="big">60 m/min</div>
+        <div class="lbl"><code>BASE_SPEED</code> — belt speed per 1.0 gear ratio</div>
+      </div>
+      <div class="term" style="flex:1;"><span class="c"># demo.py • GS-1 (practice_gearboxes.json, first 4)</span>
+<span class="k">P1:</span> [2.0, 0.5]
+<span class="k">P2:</span> [4.0, 0.25]
+<span class="k">P3:</span> [2.5, 1.0, 0.4]
+<span class="k">P4:</span> [5.0, 2.0, 0.5, 0.2]
+
+<span class="c"># G01 (Paddy Loader 1) belt speeds (m/min)</span>
+<span class="g">[375.0, 120.0, 96.0, 37.5, 30.0, 9.6, -60.0]</span></div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Part 1 • Bezawada Satya Rugved (GS-1)</span><span>Slide 5 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 6: GS-6 ==================== -->
+<section class="slide t-p1" data-title="GS-6: Check all 40 gearboxes in the catalogue" data-speaker="Bezawada Satya Rugved" data-note="Point out the two distinct failure modes we caught in the 8 flagged gearboxes: 5% reverse mismatch (G04, G12, G19, G27, G34) and missing reverse partner (G08, G23, G38).">
+  <div class="s-meta">
+    <span class="pill">Part 1 • Bezawada Satya Rugved • gearshift/gearboxes.py</span>
+    <span class="status ok">Finished &amp; Merged</span>
+  </div>
+  <h2 class="s-title">GS-6, Check all 40 gearboxes in the catalogue</h2>
+  <p class="s-sub">GS-1 handled one gearbox. GS-6 audits the entire <code>data/gearboxes.csv</code> catalogue.</p>
+  <div class="grid-2">
+    <div class="col">
+      <div class="card">
+        <h3>What I Built (<code>GS-6</code>)</h3>
+        <ul class="pts sm">
+          <li><code>is_two_way(ratios)</code>: treats <code>1</code> and <code>−1</code> as self-paired; every other <code>r</code> needs a distinct <code>s</code> with <code>|r·s − 1| ≤ PAIR_TOL (0.001)</code>.</li>
+          <li><code>check_catalogue(catalogue)</code>: returns each gearbox's equation and <code>two_way</code> flag in file order.</li>
+          <li><code>not_two_way(catalogue)</code>: returns sorted IDs of all non-two-way gearboxes.</li>
+        </ul>
+      </div>
+      <div class="card" style="flex:1;">
+        <h3>Difficulty &amp; How I Checked It</h3>
+        <ul class="pts sm">
+          <li><strong>Difficulty:</strong> Making sure a gear cannot accidentally pair with itself (<code>j != i</code>) while still allowing direct gears <code>1</code> and <code>−1</code>.</li>
+          <li><strong>Check:</strong> All 32 passing IDs match the reference list in <code>data/two_way.json</code> exactly; 8 fail.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card" style="display:flex; align-items:center; justify-content:space-around; padding:14px;">
+        <svg viewBox="0 0 180 180" width="160" height="160" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="90" cy="90" r="64" fill="none" stroke="#e2e8f0" stroke-width="24"/>
+          <!-- 32/40 = 80% of circumference 402.12 = 321.7 -->
+          <circle cx="90" cy="90" r="64" fill="none" stroke="#15803d" stroke-width="24"
+                  stroke-dasharray="321.7 402.1" transform="rotate(-90 90 90)"/>
+          <circle cx="90" cy="90" r="64" fill="none" stroke="#c93b3b" stroke-width="24"
+                  stroke-dasharray="80.4 402.1" stroke-dashoffset="-321.7" transform="rotate(-90 90 90)"/>
+          <text x="90" y="88" text-anchor="middle" font-size="28" font-weight="800" fill="#0f1b2d">80%</text>
+          <text x="90" y="109" text-anchor="middle" font-size="11.5" font-weight="700" fill="#52627a">32 / 40 PASS</text>
+        </svg>
+        <div style="font-size:13.5px; line-height:1.8;">
+          <div><span style="display:inline-block;width:11px;height:11px;background:#15803d;border-radius:2px;margin-right:6px;"></span><strong>32</strong> two-way</div>
+          <div><span style="display:inline-block;width:11px;height:11px;background:#c93b3b;border-radius:2px;margin-right:6px;"></span><strong>8</strong> NOT two-way</div>
+          <div style="font-size:12px; color:var(--muted); margin-top:4px;">5 off by 5% (<code>r·s=1.05</code>)<br>3 missing partner</div>
+        </div>
+      </div>
+      <div class="term" style="flex:1;"><span class="c"># demo.py • GS-6: not_two_way(_catalogue())</span>
+<span class="r">['G04', 'G08', 'G12', 'G19', 'G23', 'G27', 'G34', 'G38']</span>
+
+<span class="c"># Examples of why they failed:</span>
+G04: 8 × 0.13125 = <span class="r">1.05</span>  (missing 0.125)
+G08: 1.25 has <span class="r">no 0.8</span> partner
+G12: 5 × 0.21    = <span class="r">1.05</span>  (missing 0.20)</div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Part 1 • Bezawada Satya Rugved (GS-6)</span><span>Slide 6 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 7: GS-11 ==================== -->
+<section class="slide t-p1" data-title="GS-11: Imran's request: every speed a mill asks for" data-speaker="Bezawada Satya Rugved" data-note="Read our recommendation honestly: we declined promising 'any speed you like' from existing gearboxes because 32 finite gearboxes give discrete speeds. Note: writeups/GS-11.md mentions the draft reply signed 'Priya' — the written memo is passed and merged.">
+  <div class="s-meta">
+    <span class="pill">Part 1 • Bezawada Satya Rugved • writeups/GS-11.md</span>
+    <span class="status ok">Finished &amp; Merged (Grade: pass)</span>
+  </div>
+  <h2 class="s-title">GS-11, Imran's request: every speed a mill asks for</h2>
+  <p class="s-sub">Can existing gearboxes deliver <em>"any speed a mill asks for"</em>? Honest answer: <strong>No — push back with a clear plan.</strong></p>
+  <div class="grid-2">
+    <div class="col">
+      <div class="card">
+        <h3>Why We Cannot Promise "Any Speed"</h3>
+        <ul class="pts sm">
+          <li>Each gearbox has a <strong>finite, discrete</strong> list of real roots, giving belt speeds fixed at <code>60 × ratio</code> m/min.</li>
+          <li>Only <strong>forward gears</strong> on <strong>two-way gearboxes</strong> (<code>two_way.json</code>) qualify.</li>
+          <li>A request is only met if a qualifying speed lies within <strong>±5%</strong> (<code>MATCH_LIMIT = 0.05</code>).</li>
+        </ul>
+      </div>
+      <div class="card" style="flex:1;">
+        <h3>What We Recommended Instead</h3>
+        <ul class="pts sm">
+          <li><strong>1. Publish verified speeds:</strong> share exact supported ranges so sales only promises deliverable speeds.</li>
+          <li><strong>2. Flag gaps upfront:</strong> tell mills early when a requested speed falls outside our catalogue.</li>
+          <li><strong>3. Design custom gearboxes:</strong> treat missing speeds as separate two-way design orders (feeds directly into GS-12).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col">
+      <div class="hero" style="padding:20px;">
+        <div class="big">19</div>
+        <div class="lbl">distinct positive forward speeds across 32 two-way gearboxes<br>(7.5 → 480.0 m/min)</div>
+      </div>
+      <div class="card" style="flex:1;">
+        <h3>Difficulty &amp; How I Checked It</h3>
+        <ul class="pts sm">
+          <li><strong>Difficulty:</strong> Saying "no" to an enthusiastic client while keeping the tone constructive and offering actionable options.</li>
+          <li><strong>Check:</strong> Verified against <code>two_way.json</code>, <code>MATCH_LIMIT</code>, and the 4 real unmatched mill requests (M05, M10, M15, M20).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Part 1 • Bezawada Satya Rugved (GS-11)</span><span>Slide 7 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 8: GS-12 ==================== -->
+<section class="slide t-p1" data-title="GS-12: The gearbox designer" data-speaker="Bezawada Satya Rugved" data-note="Show how GS-12 flips the workflow around: instead of checking whether an existing gearbox is two-way, we take a mill's requested forward ratios and construct a guaranteed reciprocal gearbox.">
+  <div class="s-meta">
+    <span class="pill">Part 1 • Bezawada Satya Rugved • gearshift/gearboxes.py</span>
+    <span class="status ok">Finished &amp; Merged</span>
+  </div>
+  <h2 class="s-title">GS-12, The gearbox designer</h2>
+  <p class="s-sub">From the forward ratios a mill wants, automatically design a guaranteed two-way gearbox.</p>
+  <div class="grid-2">
+    <div class="col">
+      <div class="card">
+        <h3>What I Built (<code>GS-12</code>)</h3>
+        <ul class="pts sm">
+          <li><code>design_ratios(forward)</code>: pairs every requested forward ratio <code>r</code> with <code>1/r</code>, ordered fastest first.</li>
+          <li><code>design_equation(forward)</code>: reuses <code>equation_from_ratios</code> to build the polynomial.</li>
+          <li><code>design_is_reciprocal(forward)</code>: verifies coefficient symmetry with <code>shared.same_coeff</code>.</li>
+        </ul>
+      </div>
+      <div class="card" style="flex:1;">
+        <h3>Difficulty &amp; How I Checked It</h3>
+        <ul class="pts sm">
+          <li><strong>Difficulty:</strong> Scaling tolerance properly (<code>max|c|</code>) and handling float formatting when checking reversed coefficients.</li>
+          <li><strong>Check:</strong> Tested on all 8 mill design requests in <code>data/design_requests.json</code>; every designed equation reads identically forwards &amp; backwards.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col">
+      <div class="hero" style="padding:18px;">
+        <div class="big">8 Mills</div>
+        <div class="lbl">custom two-way designs supported from forward-only inputs</div>
+      </div>
+      <div class="term" style="flex:1;"><span class="c"># demo.py • GS-12 (first mill in design_requests.json)</span>
+<span class="k">mill:</span>     'Sri Laxmi Rice Mill, Raichur'
+<span class="k">forward:</span>  [2.0, 4.0]
+<span class="k">ratios:</span>   <span class="g">[4.0, 2.0, 0.5, 0.25]</span>
+<span class="k">equation:</span> <span class="g">[1.0, -6.75, 12.625, -6.75, 1.0]</span>
+
+<span class="c"># Symmetry check:</span>
+  1.0  ==  1.0    ✓
+ -6.75 == -6.75   ✓   <span class="g">(symmetric / reciprocal!)</span></div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Part 1 • Bezawada Satya Rugved (GS-12)</span><span>Slide 8 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 9: GS-17 ==================== -->
+<section class="slide t-p1" data-title="GS-17: The final report for Imran" data-speaker="Bezawada Satya Rugved" data-note="This executive report is what Imran takes to GearShift's owners and rice-mill buyers. Highlight the rule clarity: reciprocal pairing is a consequence of equation symmetry, not a separate criterion.">
+  <div class="s-meta">
+    <span class="pill">Part 1 • Bezawada Satya Rugved • writeups/GS-17.md</span>
+    <span class="status ok">Finished &amp; Merged (Grade: pass)</span>
+  </div>
+  <h2 class="s-title">GS-17, The final report for Imran</h2>
+  <p class="s-sub">Executive hand-off report for GearShift's owners and mill customers.</p>
+  <div class="grid-2">
+    <div class="col">
+      <div class="card">
+        <h3>What the Report Covers</h3>
+        <ul class="pts sm">
+          <li><strong>Engine pipeline:</strong> ratio → equation → symmetry check → <code>sorted_roots</code> → verification → 5% mill matching.</li>
+          <li><strong>Key distinction:</strong> symmetry defines two-way equations; reciprocal root pairs follow mathematically.</li>
+          <li><strong>Honest limits:</strong> ignores torque, wear, heat, lubrication, stock availability, cost, and schedule.</li>
+          <li><strong>Next steps:</strong> confirm unmatched mill requests with owners; request duty-cycle and torque data.</li>
+        </ul>
+      </div>
+      <div class="card" style="flex:1;">
+        <h3>Difficulty &amp; How I Checked It</h3>
+        <ul class="pts sm">
+          <li><strong>Difficulty:</strong> Translating numerical tolerances (<code>1e-6</code>, <code>1e-3</code>, <code>5%</code>) into plain business risks owners can judge.</li>
+          <li><strong>Check:</strong> Cross-checked every figure against <code>gearboxes.csv</code>, <code>two_way.json</code>, and <code>mill_requests.csv</code>.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col">
+      <div class="hero" style="padding:20px;">
+        <div class="big">84.0%</div>
+        <div class="lbl">21 of 25 mill requests matched within ±5%<br>using 32 verified two-way gearboxes</div>
+      </div>
+      <div class="card" style="flex:1;">
+        <h3>Numbers Reported to GearShift</h3>
+        <table class="tbl">
+          <tbody>
+            <tr><td>Gearboxes audited</td><td><strong>40</strong> (<code>gearboxes.csv</code>)</td></tr>
+            <tr><td>Verified two-way</td><td><strong>32</strong> (<code>two_way.json</code>)</td></tr>
+            <tr><td>Mill requests checked</td><td><strong>25</strong> (<code>mill_requests.csv</code>)</td></tr>
+            <tr><td>Matched within ±5%</td><td><strong>21</strong> (84.0%)</td></tr>
+            <tr><td>Fixed tolerances</td><td><code>PAIR=0.001</code>, <code>COEF=1e-6</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Part 1 • Bezawada Satya Rugved (GS-17)</span><span>Slide 9 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 10: PART 1 ACHIEVED ==================== -->
+<section class="slide t-p1" data-title="What Bezawada Satya Rugved's part achieved" data-speaker="Bezawada Satya Rugved" data-note="Wrap up Part 1 and hand over to B Ravi Teja. Run python demo.py gearboxes live if demonstrating part-by-part.">
+  <div class="s-meta">
+    <span class="pill">Part 1 Summary • Bezawada Satya Rugved</span>
+    <span class="status ok">gearshift/gearboxes.py</span>
+  </div>
+  <h2 class="s-title">What Bezawada Satya Rugved's part achieved</h2>
+  <p class="s-sub">From a single gearbox equation to a full catalogue audit, client memo, custom designer, and executive report.</p>
+  <div class="chain">
+    <div class="node"><div class="tid">GS-1</div><div class="tdesc">Gearbox equation &amp; belt speeds</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="tid">GS-6</div><div class="tdesc">Audit all 40 catalogue gearboxes</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="tid">GS-11</div><div class="tdesc">Decline "any speed" honestly</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="tid">GS-12</div><div class="tdesc">Design custom two-way gearboxes</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="tid">GS-17</div><div class="tdesc">Deliver final client report</div></div>
+  </div>
+  <div class="grid-2" style="margin-top:14px;">
+    <div class="col">
+      <div class="hero" style="flex:1;">
+        <div class="big">40 → 32 / 8</div>
+        <div class="lbl">Client impact: GearShift can now audit its entire <strong>40-gearbox catalogue</strong> in under a second and design guaranteed two-way replacements instead of calculating by hand.</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h3>Run Part 1 Live</h3>
+        <div class="term"><span class="g">$</span> python demo.py gearboxes
+<span class="c"># Or double-click RUN_DEMO_WINDOWS.bat</span>
+<span class="c"># Press N → type: gearboxes</span></div>
+      </div>
+      <div class="card" style="flex:1;">
+        <h3>Next Speaker → B Ravi Teja</h3>
+        <p style="font-size:15px; line-height:1.45; color:var(--muted);">
+          Now that we can build every gearbox's equation, Part 2 (<code>gearshift/reciprocal.py</code>) spots reciprocal symmetry automatically, removes unit roots <code>±1</code>, and solves degree-6 gearboxes.
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Part 1 Summary • Bezawada Satya Rugved</span><span>Slide 10 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 11: GS-2 ==================== -->
+<section class="slide t-p2" data-title="GS-2: Is this equation reciprocal?" data-speaker="B Ravi Teja" data-note="Show the visual mirror pattern of symmetric and anti-symmetric polynomials. Be honest about one real code detail we spotted during review: in reciprocal.py, the GS-7 section redefines kind_of using exact == instead of tolerance same_coeff — worth cleaning up after presentation.">
+  <div class="s-meta">
+    <span class="pill">Part 2 • B Ravi Teja • gearshift/reciprocal.py</span>
+    <span class="status ok">Finished &amp; Merged</span>
+  </div>
+  <h2 class="s-title">GS-2, Is this equation reciprocal?</h2>
+  <p class="s-sub">Spot a two-way gearbox from its coefficients alone — without solving for a single root.</p>
+  <div class="grid-2">
+    <div class="col">
+      <div class="card">
+        <h3>What I Built (<code>GS-2</code>)</h3>
+        <ul class="pts sm">
+          <li><code>kind_of(coeffs)</code>: classifies an equation as <code>"symmetric"</code> (<code>c[i] = c[n−i]</code>), <code>"anti-symmetric"</code> (<code>c[i] = −c[n−i]</code>), or <code>"neither"</code>.</li>
+          <li><code>is_reciprocal(coeffs)</code>: returns <code>True</code> for either symmetric or anti-symmetric.</li>
+          <li>Trims leading zeros and checks symmetric before anti-symmetric.</li>
+        </ul>
+      </div>
+      <div class="note">
+        <strong>Code-review note (honest difficulty):</strong> <code>GS-2</code> uses <code>np.allclose</code>, whereas a second helper block pasted under <code>GS-7</code> redefines <code>kind_of</code> with exact <code>==</code> — unifying both to use <code>shared.same_coeff</code> is the clean fix for floating-point inputs.
+      </div>
+    </div>
+    <div class="col">
+      <div class="card" style="padding:12px;">
+        <svg viewBox="0 0 380 120" width="100%" height="110" xmlns="http://www.w3.org/2000/svg" font-family="Consolas, monospace">
+          <text x="190" y="18" text-anchor="middle" font-family="Segoe UI" font-size="12" font-weight="700" fill="#0f766e">MIRROR SYMMETRY (T01 — symmetric)</text>
+          <g transform="translate(15,34)">
+            <rect x="0" y="0" width="60" height="36" rx="5" fill="#0f766e"/><text x="30" y="23" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">1.0</text>
+            <rect x="70" y="0" width="66" height="36" rx="5" fill="#14b8a6"/><text x="103" y="23" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">-10.66</text>
+            <rect x="146" y="0" width="60" height="36" rx="5" fill="#64748b"/><text x="176" y="23" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">29.24</text>
+            <rect x="216" y="0" width="66" height="36" rx="5" fill="#14b8a6"/><text x="249" y="23" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">-10.66</text>
+            <rect x="292" y="0" width="60" height="36" rx="5" fill="#0f766e"/><text x="322" y="23" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">1.0</text>
+            <path d="M 30 42 C 30 74, 322 74, 322 42" fill="none" stroke="#0f766e" stroke-width="2" stroke-dasharray="4 3"/>
+            <path d="M 103 42 C 103 60, 249 60, 249 42" fill="none" stroke="#14b8a6" stroke-width="2"/>
+          </g>
+        </svg>
+      </div>
+      <div class="term" style="flex:1;"><span class="c"># demo.py • GS-2 (test_polynomials.json, first 6 of 20)</span>
+T01: <span class="g">'symmetric'</span>
+T02: <span class="k">'anti-symmetric'</span>
+T03: <span class="g">'symmetric'</span>
+T04: <span class="r">'neither'</span>
+T05: <span class="g">'symmetric'</span>
+T06: <span class="k">'anti-symmetric'</span>
+<span class="c"># Total: 10 sym, 5 anti-sym, 5 neither</span></div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Part 2 • B Ravi Teja (GS-2)</span><span>Slide 11 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 12: GS-7 ==================== -->
+<section class="slide t-p2" data-title="GS-7: Odd degrees: divide out the root 1 or −1" data-speaker="B Ravi Teja" data-note="Explain why every anti-symmetric equation has guaranteed root 1 and every odd-degree symmetric equation has guaranteed root -1. Show how synthetic division on D1 turns degree 3 into the simple quadratic [1, -2.5, 1].">
+  <div class="s-meta">
+    <span class="pill">Part 2 • B Ravi Teja • gearshift/reciprocal.py</span>
+    <span class="status ok">Finished &amp; Merged</span>
+  </div>
+  <h2 class="s-title">GS-7, Odd degrees: divide out the root 1 or −1</h2>
+  <p class="s-sub">A direct gear (ratio <code>1</code>) or reverse direct gear (<code>−1</code>) must be removed before degree-halving substitution.</p>
+  <div class="grid-2">
+    <div class="col">
+      <div class="card">
+        <h3>What I Built (<code>GS-7</code>)</h3>
+        <ul class="pts sm">
+          <li><code>unit_root(coeffs)</code>: returns <code>1</code> for anti-symmetric equations, <code>−1</code> for odd-degree symmetric equations, else <code>None</code>.</li>
+          <li><code>remove_unit_root(coeffs)</code>: performs synthetic polynomial division to strip out <code>(x − root)</code>.</li>
+          <li>Verifies <code>|remainder| ≤ 1e-6 × max|c|</code> before returning the reduced quotient.</li>
+        </ul>
+      </div>
+      <div class="card" style="flex:1;">
+        <h3>Difficulty &amp; How I Checked It</h3>
+        <ul class="pts sm">
+          <li><strong>Difficulty:</strong> Getting the sign right in synthetic division (<code>a[i] + root * q[-1]</code>) and checking anti-symmetric even degrees (like <code>D9</code>) which also have root <code>1</code> (and <code>−1</code>).</li>
+          <li><strong>Check:</strong> Local assertions + verified exact zero remainders across <code>D1–D4</code> in <code>data/odd_equations.json</code>.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col">
+      <div class="math-box">
+        D1: [1, −1.5, −1.5, 1]  (odd sym → root = −1)<br>
+        Divide by (x + 1) → [1.0, −2.5, 1.0]  (rem = 0)
+      </div>
+      <div class="term" style="flex:1;"><span class="c"># demo.py • GS-7 (odd_equations.json, first 4 of 9)</span>
+<span class="k">D1:</span> <span class="g">[1.0, -2.5, 1.0]</span>
+    <span class="c"># root −1 removed → roots 2.0, 0.5</span>
+<span class="k">D2:</span> <span class="g">[1.0, -7.15, 14.325, -7.15, 1.0]</span>
+    <span class="c"># root −1 removed → deg 4 symmetric</span>
+<span class="k">D3:</span> <span class="g">[1.0, -2.225, 1.0]</span>
+    <span class="c"># root +1 removed → deg 2 symmetric</span>
+<span class="k">D4:</span> <span class="g">[1.0, -7.25, 12.66, -7.25, 1.0]</span>
+    <span class="c"># root +1 removed → deg 4 symmetric</span></div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Part 2 • B Ravi Teja (GS-7)</span><span>Slide 12 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 13: GS-13 ==================== -->
+<section class="slide t-p2" data-title="GS-13: Degree 6 by substitution" data-speaker="B Ravi Teja" data-note="Show the elegance of the degree-6 reduction: substituting y = x + 1/x uses x^3+x^-3 = y^3 - 3y and x^2+x^-2 = y^2 - 2 to collapse a sextic straight into a cubic [a, b, c-3a, d-2b].">
+  <div class="s-meta">
+    <span class="pill">Part 2 • B Ravi Teja • gearshift/reciprocal.py</span>
+    <span class="status ok">Finished &amp; Merged</span>
+  </div>
+  <h2 class="s-title">GS-13, Degree 6 by substitution</h2>
+  <p class="s-sub">Three forward gears and their reverses produce a degree-6 equation — substitution turns it into a cubic.</p>
+  <div class="grid-2">
+    <div class="col">
+      <div class="card">
+        <h3>What I Built (<code>GS-13</code>)</h3>
+        <ul class="pts sm">
+          <li><code>sextic_to_cubic(coeffs)</code>: divides by <code>x³</code> and maps <code>[a, b, c, d, c, b, a]</code> to <code>[a, b, c − 3a, d − 2b]</code>.</li>
+          <li><code>solve_sextic(coeffs)</code>: solves the cubic for 3 values of <code>y</code>, then solves <code>x² − yx + 1 = 0</code> for each.</li>
+          <li>Returns all 6 roots ordered with <code>shared.sorted_roots</code>.</li>
+        </ul>
+      </div>
+      <div class="card" style="flex:1;">
+        <h3>Difficulty &amp; How I Checked It</h3>
+        <ul class="pts sm">
+          <li><strong>Difficulty:</strong> Deriving the exact <code>−3a</code> and <code>−2b</code> shifts from expanding <code>y³ = x³ + 3x + 3/x + 1/x³</code>.</li>
+          <li><strong>Check:</strong> Verified S1, S2, S3 analytically by reconstructing cubic roots <code>r + 1/r</code>; matches all 6 original ratios cleanly.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col">
+      <div class="math-box" style="font-size:13px;">
+        x³ + 1/x³ = y³ − 3y &nbsp;•&nbsp; x² + 1/x² = y² − 2<br>
+        ⇒ a·y³ + b·y² + (c − 3a)·y + (d − 2b) = 0
+      </div>
+      <div class="term" style="flex:1;"><span class="c"># demo.py • GS-13 (sextics.json, first 3 of 6)</span>
+<span class="k">S1:</span> <span class="g">[8.0, 4.0, 2.0, 0.5, 0.25, 0.125]</span>
+    <span class="c"># y = 8.125, 4.25, 2.5</span>
+<span class="k">S2:</span> <span class="g">[5.0, 2.5, 1.25, 0.8, 0.4, 0.2]</span>
+    <span class="c"># y = 5.2, 2.9, 2.05</span>
+<span class="k">S3:</span> <span class="g">[6.25, 3.2, 1.6, 0.625, 0.3125, 0.16]</span>
+    <span class="c"># y = 6.41, 3.5125, 2.225</span></div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Part 2 • B Ravi Teja (GS-13)</span><span>Slide 13 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 14: PART 2 ACHIEVED ==================== -->
+<section class="slide t-p2" data-title="What B Ravi Teja's part achieved" data-speaker="B Ravi Teja" data-note="Summarize how GS-2, GS-7, and GS-13 cover classification, odd-degree reduction, and degree-6 solving. Hand over to Agolu Sai Charan.">
+  <div class="s-meta">
+    <span class="pill">Part 2 Summary • B Ravi Teja</span>
+    <span class="status ok">gearshift/reciprocal.py</span>
+  </div>
+  <h2 class="s-title">What B Ravi Teja's part achieved</h2>
+  <p class="s-sub">Classify any equation by sight, strip direct gears cleanly, and halve degree-6 gearboxes to cubics.</p>
+  <div class="chain">
+    <div class="node"><div class="tid">GS-2</div><div class="tdesc">Classify symmetric / anti-sym / neither</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="tid">GS-7</div><div class="tdesc">Divide out unit roots 1 or −1</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="tid">GS-13</div><div class="tdesc">Solve degree-6 sextics via cubic</div></div>
+  </div>
+  <div class="grid-2" style="margin-top:16px;">
+    <div class="col">
+      <div class="hero" style="flex:1;">
+        <div class="big">deg 6 → 3</div>
+        <div class="lbl">Client impact: Imran's team can screen <strong>20 test equations</strong> and solve <strong>3-pair (6-gear)</strong> reversible gearboxes by cutting the problem degree in half.</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h3>Run Part 2 Live</h3>
+        <div class="term"><span class="g">$</span> python demo.py reciprocal
+<span class="c"># Or double-click RUN_DEMO_WINDOWS.bat</span>
+<span class="c"># Press N → type: reciprocal</span></div>
+      </div>
+      <div class="card" style="flex:1;">
+        <h3>Next Speaker → Agolu Sai Charan</h3>
+        <p style="font-size:15px; line-height:1.45; color:var(--muted);">
+          Part 3 (<code>gearshift/substitution.py</code>) builds the core substitution engine: recovering a pair from its sum, solving quartics, and unifying every reciprocal degree 2–6.
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Part 2 Summary • B Ravi Teja</span><span>Slide 14 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 15: GS-3 ==================== -->
+<section class="slide t-p3" data-title="GS-3: A gear and its reverse from their sum" data-speaker="Agolu Sai Charan" data-note="Explain the core identity x + 1/x = k => x^2 - kx + 1 = 0. Stress why |k| < 2 returns None: the discriminant k^2 - 4 turns negative, so no real steel gear exists.">
+  <div class="s-meta">
+    <span class="pill">Part 3 • Agolu Sai Charan • gearshift/substitution.py</span>
+    <span class="status ok">Finished &amp; Merged</span>
+  </div>
+  <h2 class="s-title">GS-3, A gear and its reverse from their sum</h2>
+  <p class="s-sub">Every reciprocal solver ends with this step: turn <code>y = x + 1/x</code> back into a gear pair.</p>
+  <div class="grid-2">
+    <div class="col">
+      <div class="card">
+        <h3>What I Built (<code>GS-3</code>)</h3>
+        <ul class="pts sm">
+          <li><code>pair_from_sum(k)</code>: solves <code>x² − kx + 1 = 0</code> using the quadratic formula <code>(k ± √(k² − 4)) / 2</code>.</li>
+          <li>Returns <code>[larger, smaller]</code> as plain floats; returns <code>None</code> when <code>k² − 4 &lt; 0</code> (i.e. <code>|k| &lt; 2</code>).</li>
+          <li><code>sum_of_pair(r)</code>: computes the inverse map <code>r + 1/r</code>.</li>
+        </ul>
+      </div>
+      <div class="card" style="flex:1;">
+        <h3>Difficulty &amp; How I Checked It</h3>
+        <ul class="pts sm">
+          <li><strong>Difficulty:</strong> Guarding against <code>math.sqrt</code> domain errors for impossible sums like <code>k = 1.5</code> or <code>0.0</code>.</li>
+          <li><strong>Check:</strong> Verified <code>r × s = 1</code> and <code>r + s = k</code> for all 10 sums in <code>data/speed_sums.json</code>, including boundary <code>k = 2.0 → [1.0, 1.0]</code>.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col">
+      <div class="hero" style="padding:18px;">
+        <div class="big">|k| ≥ 2</div>
+        <div class="lbl">AM–GM condition for a real gear &amp; its reverse<br><code>discriminant = k² − 4 ≥ 0</code></div>
+      </div>
+      <div class="term" style="flex:1;"><span class="c"># demo.py • GS-3 (speed_sums.json, first 5 + edge case)</span>
+<span class="k">2.5:</span>  <span class="g">[2.0, 0.5]</span>
+<span class="k">2.9:</span>  <span class="g">[2.5, 0.4]</span>
+<span class="k">4.25:</span> <span class="g">[4.0, 0.25]</span>
+<span class="k">5.2:</span>  <span class="g">[5.0, 0.2]</span>
+<span class="k">2.0:</span>  <span class="g">[1.0, 1.0]</span>
+<span class="c"># 6th value in file:</span>
+<span class="k">1.5:</span>  <span class="r">None</span>  <span class="c">(k²−4 = −1.75 &lt; 0)</span></div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Part 3 • Agolu Sai Charan (GS-3)</span><span>Slide 15 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 16: GS-8 ==================== -->
+<section class="slide t-p3" data-title="GS-8: Degree 4 by substitution" data-speaker="Agolu Sai Charan" data-note="Show the step-by-step substitution diagram from degree 4 to degree 2 and back to 4 roots. Highlight why we use substitution instead of blindly calling np.roots on the quartic.">
+  <div class="s-meta">
+    <span class="pill">Part 3 • Agolu Sai Charan • gearshift/substitution.py</span>
+    <span class="status ok">Finished &amp; Merged</span>
+  </div>
+  <h2 class="s-title">GS-8, Degree 4 by substitution</h2>
+  <p class="s-sub">Two forward gears and their reverses give a quartic — substitution reduces it to a quadratic.</p>
+  <div class="grid-2">
+    <div class="col">
+      <div class="card">
+        <h3>What I Built (<code>GS-8</code>)</h3>
+        <ul class="pts sm">
+          <li><code>quartic_to_quadratic(coeffs)</code>: converts <code>[a, b, c, b, a]</code> into <code>[a, b, c − 2a]</code> via <code>x² + 1/x² = y² − 2</code>.</li>
+          <li><code>solve_quartic(coeffs)</code>: solves for <code>y₁, y₂</code>, then solves <code>x² − yx + 1 = 0</code> for each.</li>
+          <li>Uses <code>np.roots</code> on the inner quadratics so even non-real test quartics (like <code>Q7</code>) return complex roots cleanly.</li>
+        </ul>
+      </div>
+      <div class="card" style="flex:1;">
+        <h3>Pipeline</h3>
+        <div class="chain" style="margin:6px 0 0 0;">
+          <div class="node" style="padding:8px;"><div class="tid" style="font-size:14px;">deg 4</div><div class="tdesc">[a,b,c,b,a]</div></div>
+          <div class="arrow" style="font-size:16px;">→</div>
+          <div class="node" style="padding:8px;"><div class="tid" style="font-size:14px;">deg 2</div><div class="tdesc">[a,b,c−2a]</div></div>
+          <div class="arrow" style="font-size:16px;">→</div>
+          <div class="node" style="padding:8px;"><div class="tid" style="font-size:14px;">4 roots</div><div class="tdesc">sorted_roots</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h3>Difficulty &amp; Check</h3>
+        <p style="font-size:14px; line-height:1.4; color:var(--muted);">
+          <strong>Difficulty:</strong> Remembering that <code>c</code> shifts by <code>−2a</code> (not <code>−2</code>) when the leading coefficient <code>a ≠ 1</code> (tested by <code>Q3: a=2</code> and <code>Q5: a=0.5</code>).
+        </p>
+      </div>
+      <div class="term" style="flex:1;"><span class="c"># demo.py • GS-8 (quartics.json, first 4 of 7)</span>
+<span class="k">Q1:</span> <span class="g">[4.0, 2.0, 0.5, 0.25]</span>
+<span class="k">Q2:</span> <span class="g">[2.5, 1.25, 0.8, 0.4]</span>
+<span class="k">Q3:</span> <span class="g">[5.0, 1.6, 0.625, 0.2]</span>   <span class="c"># a = 2.0!</span>
+<span class="k">Q4:</span> <span class="g">[8.0, 3.2, 0.3125, 0.125]</span></div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Part 3 • Agolu Sai Charan (GS-8)</span><span>Slide 16 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 17: GS-14 ==================== -->
+<section class="slide t-p3" data-title="GS-14: The solver: any reciprocal equation up to degree 6" data-speaker="Agolu Sai Charan" data-note="Highlight the clean Chebyshev-like recurrence T0=2, T1=y, Tk=y*T(k-1)-T(k-2). That means our solver isn't hardcoded to just degrees 2, 4, 6 — it handles any even symmetric core cleanly after dividing out unit roots 1 and -1.">
+  <div class="s-meta">
+    <span class="pill">Part 3 • Agolu Sai Charan • gearshift/substitution.py</span>
+    <span class="status ok">Finished &amp; Merged</span>
+  </div>
+  <h2 class="s-title">GS-14, The solver: any reciprocal equation up to degree 6</h2>
+  <p class="s-sub">One unified solver for every reciprocal equation in the catalogue — degrees 2, 3, 4, 5, and 6.</p>
+  <div class="grid-2">
+    <div class="col">
+      <div class="card">
+        <h3>What I Built (<code>GS-14</code>)</h3>
+        <ul class="pts sm">
+          <li><strong>Step 1 — Strip unit roots:</strong> while <code>|p(±1)| ≤ ZERO_TOL × max|p|</code>, save root <code>±1</code> and divide via <code>np.polydiv</code>.</li>
+          <li><strong>Step 2 — General recurrence:</strong> <code>T₀ = 2, T₁ = y, Tₖ = y·Tₖ₋₁ − Tₖ₋₂</code> builds the exact polynomial in <code>y = x + 1/x</code>.</li>
+          <li><strong>Step 3 — Recover roots:</strong> solve for <code>y</code>, then solve each <code>x² − yx + 1 = 0</code>.</li>
+          <li><code>agrees_with_numpy(coeffs)</code>: compares rounded roots to <code>np.roots</code> at 4 decimal places.</li>
+        </ul>
+      </div>
+      <div class="card" style="flex:1;">
+        <h3>Difficulty &amp; How I Checked It</h3>
+        <ul class="pts sm">
+          <li><strong>Difficulty:</strong> Repeated unit roots (e.g. both <code>1</code> and <code>−1</code>) require a <code>while</code> loop rather than a single <code>if</code>.</li>
+          <li><strong>Check:</strong> Tested against <code>np.roots</code> across all <strong>30</strong> equations (<code>E01–E30</code>) in <code>data/test_equations.json</code>.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col">
+      <div class="hero" style="padding:20px;">
+        <div class="big">30 / 30</div>
+        <div class="lbl">test equations agree with <code>np.roots</code> (<code>E01–E30</code>)<br>degrees 2 through 6, to 4 decimal places</div>
+      </div>
+      <div class="math-box" style="font-size:13px;">
+        T₀ = 2, &nbsp; T₁ = y, &nbsp; Tₖ = y·Tₖ₋₁ − Tₖ₋₂<br>
+        p_y(y) = c[m] + Σ c[m − k] · Tₖ(y)
+      </div>
+      <div class="term" style="flex:1;"><span class="c"># demo.py • GS-14 (test_equations.json)</span>
+{<span class="k">'agree'</span>: <span class="g">30</span>, <span class="k">'out of'</span>: <span class="g">30</span>}
+<span class="c"># Handles: deg 2 (E01), deg 3 (E02),</span>
+<span class="c"># deg 4 (E03), deg 5 (E04), deg 6 (E05)...</span></div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Part 3 • Agolu Sai Charan (GS-14)</span><span>Slide 17 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 18: PART 3 ACHIEVED ==================== -->
+<section class="slide t-p3" data-title="What Agolu Sai Charan's part achieved" data-speaker="Agolu Sai Charan" data-note="Summarize Part 3 and hand over to Kyama Ramacharan Teja. Run python demo.py substitution live to print the exact agreement count against NumPy.">
+  <div class="s-meta">
+    <span class="pill">Part 3 Summary • Agolu Sai Charan</span>
+    <span class="status ok">gearshift/substitution.py</span>
+  </div>
+  <h2 class="s-title">What Agolu Sai Charan's part achieved</h2>
+  <p class="s-sub">Built the mathematical engine that turns symmetric polynomials straight back into gear ratios.</p>
+  <div class="chain">
+    <div class="node"><div class="tid">GS-3</div><div class="tdesc">Pair (r, 1/r) from sum k</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="tid">GS-8</div><div class="tdesc">Quartic → quadratic substitution</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="tid">GS-14</div><div class="tdesc">Unified solver, deg 2 to 6</div></div>
+  </div>
+  <div class="grid-2" style="margin-top:16px;">
+    <div class="col">
+      <div class="hero" style="flex:1;">
+        <div class="big">deg 2–6</div>
+        <div class="lbl">Client impact: One reusable solver recovers every ratio across <strong>30 reciprocal test equations</strong> using exact degree-halving substitution verified against NumPy.</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h3>Run Part 3 Live</h3>
+        <div class="term"><span class="g">$</span> python demo.py substitution
+<span class="c"># Or double-click RUN_DEMO_WINDOWS.bat</span>
+<span class="c"># Press N → type: substitution</span></div>
+      </div>
+      <div class="card" style="flex:1;">
+        <h3>Next Speaker → Kyama Ramacharan Teja</h3>
+        <p style="font-size:15px; line-height:1.45; color:var(--muted);">
+          Part 4 (<code>gearshift/transforms.py</code>) changes gearboxes directly in coefficient space — reverse, run backwards, scale by <code>k</code> — and rejects unbuildable supplier proposals.
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Part 3 Summary • Agolu Sai Charan</span><span>Slide 18 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 19: GS-4 ==================== -->
+<section class="slide t-p4" data-title="GS-4: Turn a gearbox round: the reciprocal transformation" data-speaker="Kyama Ramacharan Teja" data-note="Show that reversing the belt transforms every root r to 1/r simply by reversing the coefficient list and normalizing. Be transparent about one tiny typo caught in review: roots_become_reciprocals writes lowercase 'false' instead of 'False' on guard branches.">
+  <div class="s-meta">
+    <span class="pill">Part 4 • Kyama Ramacharan Teja • gearshift/transforms.py</span>
+    <span class="status ok">Finished &amp; Merged</span>
+  </div>
+  <h2 class="s-title">GS-4, Turn a gearbox round: the reciprocal transformation</h2>
+  <p class="s-sub">When a belt runs the opposite way, every gear <code>r</code> becomes <code>1/r</code> — just reverse the coefficients.</p>
+  <div class="grid-2">
+    <div class="col">
+      <div class="card">
+        <h3>What I Built (<code>GS-4</code>)</h3>
+        <ul class="pts sm">
+          <li><code>reciprocal_transform(coeffs)</code>: reverses the list and divides by the new leading coefficient so it starts with <code>1.0</code>.</li>
+          <li><code>roots_become_reciprocals(coeffs)</code>: checks that the transformed equation's roots match <code>1/r</code> for every original root (tolerance <code>1e-4</code>).</li>
+        </ul>
+      </div>
+      <div class="note">
+        <strong>Code-review note (honest difficulty):</strong> Normalizing by the reversed first term works cleanly for all 6 cases in <code>demo.py</code>. In <code>roots_become_reciprocals</code>, three edge-case guards mistakenly return lowercase <code>false</code> instead of <code>False</code> (easy 1-line fix).
+      </div>
+    </div>
+    <div class="col">
+      <div class="math-box">
+        [1, −5, 6] (roots 2, 3) → reverse &amp; ÷ 6<br>
+        ⇒ [1.0, −0.8333, 0.1667] (roots 1/2, 1/3)
+      </div>
+      <div class="term" style="flex:1;"><span class="c"># demo.py • GS-4 (transform_cases.json, all 6)</span>
+<span class="k">X1:</span> <span class="g">[1.0, -0.8333, 0.1667]</span>
+<span class="k">X2:</span> <span class="g">[1.0, -3.25, 2.75, -0.5]</span>
+<span class="k">X3:</span> <span class="g">[1.0, -1.0, 0.16]</span>
+<span class="k">X4:</span> <span class="g">[1.0, 0.475, -0.475, 0.05]</span>
+<span class="k">X5:</span> <span class="g">[1.0, -3.0975, 2.5403, -0.7219, 0.0625]</span>
+<span class="k">X6:</span> <span class="g">[1.0, 0.3, -0.1]</span></div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Part 4 • Kyama Ramacharan Teja (GS-4)</span><span>Slide 19 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 20: GS-9 ==================== -->
+<section class="slide t-p4" data-title="GS-9: Run it backwards, make it faster" data-speaker="Kyama Ramacharan Teja" data-note="Explain the two weekly engineering tweaks: negating roots (-r) by multiplying x^p by (-1)^p, and scaling roots (kr) for a bigger pulley by multiplying entry i by k^i.">
+  <div class="s-meta">
+    <span class="pill">Part 4 • Kyama Ramacharan Teja • gearshift/transforms.py</span>
+    <span class="status ok">Finished &amp; Merged</span>
+  </div>
+  <h2 class="s-title">GS-9, Run it backwards, make it faster</h2>
+  <p class="s-sub">Two more weekly gearbox edits performed directly on the equation — zero root-solving needed.</p>
+  <div class="grid-2">
+    <div class="col">
+      <div class="card">
+        <h3>What I Built (<code>GS-9</code>)</h3>
+        <ul class="pts sm">
+          <li><code>negate_roots(coeffs)</code>: replaces <code>x → −x</code>; multiplies coefficient of <code>x^(n−i)</code> by <code>(−1)^(n−i)</code>, then normalizes leading term to <code>1</code>.</li>
+          <li><code>scale_roots(coeffs, k)</code>: replaces <code>x → x/k</code> and multiplies through by <code>k^n</code>; multiplies entry <code>i</code> by <code>k^i</code> (normalizes to <code>1</code>).</li>
+        </ul>
+      </div>
+      <div class="card" style="flex:1;">
+        <h3>Difficulty &amp; How I Checked It</h3>
+        <ul class="pts sm">
+          <li><strong>Difficulty:</strong> Keeping the index direction straight with highest-power-first lists: entry <code>i</code> has exponent <code>n − i</code>, so negation uses <code>(−1)^(n−i)</code> while scaling uses <code>k^i</code>.</li>
+          <li><strong>Check:</strong> Hand-checked <code>X1</code>: roots <code>2, 3</code> with <code>k=2</code> become <code>[1, −10, 24]</code> (roots <code>4, 6</code> ✓).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col">
+      <div class="hero" style="padding:18px;">
+        <div class="big">O(n)</div>
+        <div class="lbl">Coefficient transforms run in linear time —<br>no polynomial root-finding required</div>
+      </div>
+      <div class="term" style="flex:1;"><span class="c"># demo.py • GS-9: scale_roots (transform_cases.json)</span>
+<span class="k">X1 (k=2.0):</span> <span class="g">[1.0, -10.0, 24.0]</span>
+<span class="k">X2 (k=0.5):</span> <span class="g">[1.0, -2.75, 1.625, -0.25]</span>
+<span class="k">X3 (k=3.0):</span> <span class="g">[1.0, -18.75, 56.25]</span>
+<span class="k">X4 (k=1.5):</span> <span class="g">[1.0, -14.25, 21.375, 67.5]</span>
+<span class="k">X5 (k=2.0):</span> <span class="g">[1.0, -23.1, 162.58, -396.48, 256.0]</span>
+<span class="k">X6 (k=4.0):</span> <span class="g">[1.0, -12.0, -160.0]</span></div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Part 4 • Kyama Ramacharan Teja (GS-9)</span><span>Slide 20 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 21: GS-15 ==================== -->
+<section class="slide t-p4" data-title="GS-15: Gears nobody can build: roots that are not real" data-speaker="Kyama Ramacharan Teja" data-note="Point to the supplier breakdown chart: ALL 4 unbuildable proposals come from Raichur Engineering (N03, N06, N09, N12) — each has one real gear and one complex conjugate pair a ± bi that cannot be machined from steel!">
+  <div class="s-meta">
+    <span class="pill">Part 4 • Kyama Ramacharan Teja • gearshift/transforms.py</span>
+    <span class="status ok">Finished &amp; Merged</span>
+  </div>
+  <h2 class="s-title">GS-15, Gears nobody can build: roots that are not real</h2>
+  <p class="s-sub">A gear ratio like <code>1.26 ± 0.34i</code> cannot be cut from steel — catch bad supplier designs before purchasing.</p>
+  <div class="grid-2">
+    <div class="col">
+      <div class="card">
+        <h3>What I Built (<code>GS-15</code>)</h3>
+        <ul class="pts sm">
+          <li><code>nonreal_roots(coeffs)</code>: extracts roots with <code>|imag| &gt; IMAG_TOL (1e-6)</code> via <code>sorted_roots</code>.</li>
+          <li><code>conjugates_paired(coeffs)</code>: verifies every non-real root <code>a + bi</code> comes with <code>a − bi</code>.</li>
+          <li><code>cannot_be_built(equations)</code>: flags every supplier ID containing a non-real root.</li>
+        </ul>
+      </div>
+      <div class="card" style="flex:1;">
+        <h3>Difficulty &amp; How I Checked It</h3>
+        <ul class="pts sm">
+          <li><strong>Difficulty:</strong> Real roots often carry <code>1e-16j</code> floating-point noise — filtering by <code>IMAG_TOL</code> avoids false rejections.</li>
+          <li><strong>Check:</strong> Verified all 12 proposals in <code>proposed_equations.json</code>: 8 have 3 real roots; 4 have exact complex conjugate pairs (all from <strong>Raichur Engineering</strong>).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card" style="padding:12px 14px;">
+        <h3 style="margin-bottom:6px;">Supplier Feasibility (12 Proposals)</h3>
+        <svg viewBox="0 0 420 155" width="100%" height="145" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+          <g font-size="12" font-weight="700" fill="#1e293b">
+            <text x="10" y="34">Kalyan Gears</text>
+            <rect x="155" y="18" width="200" height="24" rx="4" fill="#15803d"/>
+            <text x="364" y="35" fill="#15803d">4 / 4 OK</text>
+
+            <text x="10" y="74">Deccan Drives</text>
+            <rect x="155" y="58" width="200" height="24" rx="4" fill="#15803d"/>
+            <text x="364" y="75" fill="#15803d">4 / 4 OK</text>
+
+            <text x="10" y="114">Raichur Eng.</text>
+            <rect x="155" y="98" width="200" height="24" rx="4" fill="#c93b3b"/>
+            <text x="364" y="115" fill="#c93b3b">0 / 4 BAD</text>
+          </g>
+          <text x="10" y="144" font-size="11" fill="#64748b">Real-axis check: rejected proposals contain complex conjugate pairs (a ± bi).</text>
+        </svg>
+      </div>
+      <div class="term" style="flex:1;"><span class="c"># demo.py • GS-15: cannot_be_built(...)</span>
+<span class="r">['N03', 'N06', 'N09', 'N12']</span>
+
+N03: 8.0, <span class="r">1.26 ± 0.34j</span>   N09: 8.0, <span class="r">0.72 ± 0.91j</span>
+N06: 2.5, <span class="r">1.02 ± 0.86j</span>   N12: 1.6, <span class="r">1.96 ± 1.32j</span></div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Part 4 • Kyama Ramacharan Teja (GS-15)</span><span>Slide 21 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 22: PART 4 ACHIEVED ==================== -->
+<section class="slide t-p4" data-title="What Kyama Ramacharan Teja's part achieved" data-speaker="Kyama Ramacharan Teja" data-note="Wrap up Part 4 with the 4/12 rejected supplier proposals figure and hand over to Gangula Vignesh.">
+  <div class="s-meta">
+    <span class="pill">Part 4 Summary • Kyama Ramacharan Teja</span>
+    <span class="status ok">gearshift/transforms.py</span>
+  </div>
+  <h2 class="s-title">What Kyama Ramacharan Teja's part achieved</h2>
+  <p class="s-sub">Instant coefficient transforms for everyday tweaks, plus a firewall against unbuildable supplier designs.</p>
+  <div class="chain">
+    <div class="node"><div class="tid">GS-4</div><div class="tdesc">Reverse ratios (1/r)</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="tid">GS-9</div><div class="tdesc">Negate (−r) &amp; scale (kr)</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="tid">GS-15</div><div class="tdesc">Catch non-real gears</div></div>
+  </div>
+  <div class="grid-2" style="margin-top:16px;">
+    <div class="col">
+      <div class="hero" style="flex:1;">
+        <div class="big">4 / 12</div>
+        <div class="lbl">Client impact: Caught <strong>4 unbuildable proposals</strong> (all from Raichur Engineering) before GearShift wasted money ordering impossible gearboxes.</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h3>Run Part 4 Live</h3>
+        <div class="term"><span class="g">$</span> python demo.py transforms
+<span class="c"># Or double-click RUN_DEMO_WINDOWS.bat</span>
+<span class="c"># Press N → type: transforms</span></div>
+      </div>
+      <div class="card" style="flex:1;">
+        <h3>Next Speaker → Gangula Vignesh</h3>
+        <p style="font-size:15px; line-height:1.45; color:var(--muted);">
+          Part 5 (<code>gearshift/verify.py</code>) explains two-way belts in plain words, verifies every proposed root, and matches all 25 rice-mill requests against the catalogue.
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Part 4 Summary • Kyama Ramacharan Teja</span><span>Slide 22 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 23: GS-5 ==================== -->
+<section class="slide t-p5" data-title="GS-5: Note for Imran: why a two-way belt needs every speed to come with its reverse" data-speaker="Gangula Vignesh" data-note="Explain the plain-English client note written for Imran using G05 (Sack Runner 1): 8 <-> 0.125 and 2.5 <-> 0.4. No polynomial jargon needed for the shop floor.">
+  <div class="s-meta">
+    <span class="pill">Part 5 • Gangula Vignesh • writeups/GS-5.md</span>
+    <span class="status ok">Finished &amp; Merged (Grade: pass)</span>
+  </div>
+  <h2 class="s-title">GS-5, Note for Imran: why every speed needs its reverse</h2>
+  <p class="s-sub">Explaining "two-way" to GearShift's Chief Engineer in plain shop-floor language.</p>
+  <div class="grid-2">
+    <div class="col">
+      <div class="card">
+        <h3>What I Wrote (<code>writeups/GS-5.md</code>)</h3>
+        <ul class="pts sm">
+          <li>Belt speed is simply <code>60 × gear ratio</code> m/min (no jargon, worked examples with <code>G05: Sack Runner 1</code>).</li>
+          <li>Every forward ratio <code>r</code> needs its reciprocal <code>1/r</code> so <code>r × (1/r) = 1</code>.</li>
+          <li>Missing any partner breaks reliable reverse operation and is automatically flagged.</li>
+          <li>Automating the check replaces manual inspection across all 40 gearboxes.</li>
+        </ul>
+      </div>
+      <div class="card" style="flex:1;">
+        <h3>Difficulty &amp; How I Checked It</h3>
+        <ul class="pts sm">
+          <li><strong>Difficulty:</strong> Explaining mathematical reciprocals clearly to non-mathematician mill engineers.</li>
+          <li><strong>Check:</strong> Verified every ratio &amp; speed against <code>data/sample_gearbox.json</code> (<code>G05</code>).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card" style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:14px;">
+        <h3 style="text-align:center;">Sample Gearbox G05 — Sack Runner 1</h3>
+        <div style="display:flex; align-items:center; justify-content:space-between; background:#e8f7ee; border:1.5px solid #15803d; border-radius:8px; padding:14px 18px;">
+          <div style="text-align:center;"><div style="font-size:26px;font-weight:800;color:#15803d;">8.0</div><div style="font-size:12px;color:var(--muted);">480 m/min</div></div>
+          <div style="font-size:20px;font-weight:800;color:#15803d;">⇄ &nbsp;8 × 0.125 = 1</div>
+          <div style="text-align:center;"><div style="font-size:26px;font-weight:800;color:#15803d;">0.125</div><div style="font-size:12px;color:var(--muted);">7.5 m/min</div></div>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; background:#e8f7ee; border:1.5px solid #15803d; border-radius:8px; padding:14px 18px;">
+          <div style="text-align:center;"><div style="font-size:26px;font-weight:800;color:#15803d;">2.5</div><div style="font-size:12px;color:var(--muted);">150 m/min</div></div>
+          <div style="font-size:20px;font-weight:800;color:#15803d;">⇄ &nbsp;2.5 × 0.4 = 1</div>
+          <div style="text-align:center;"><div style="font-size:26px;font-weight:800;color:#15803d;">0.4</div><div style="font-size:12px;color:var(--muted);">24 m/min</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Part 5 • Gangula Vignesh (GS-5)</span><span>Slide 23 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 24: GS-10 ==================== -->
+<section class="slide t-p5" data-title="GS-10: Check a root: by putting it back, and on a graph" data-speaker="Gangula Vignesh" data-note="Show the two independent checks: algebraic residual |p(x)| with np.polyval, and graphical sign-change crossings across [lo, hi]. Walk through V1 where 2.0 passes (residual 0) and 0.55 fails (residual 0.0326).">
+  <div class="s-meta">
+    <span class="pill">Part 5 • Gangula Vignesh • gearshift/verify.py</span>
+    <span class="status ok">Finished &amp; Merged</span>
+  </div>
+  <h2 class="s-title">GS-10, Check a root: by putting it back, and on a graph</h2>
+  <p class="s-sub">No wrong speed ever leaves the team again — every root is verified two independent ways.</p>
+  <div class="grid-2">
+    <div class="col">
+      <div class="card">
+        <h3>What I Built (<code>GS-10</code>)</h3>
+        <ul class="pts sm">
+          <li><code>residuals(coeffs, xs)</code>: returns <code>|p(x)|</code> for each proposed root via <code>np.polyval</code>.</li>
+          <li><code>is_root(coeffs, x, tol)</code>: checks <code>|p(x)| ≤ tol × Σ|cᵢ|</code>.</li>
+          <li><code>sign_change_roots(coeffs, lo, hi, steps=1299)</code>: samples the curve and flags exact zeros and sign changes.</li>
+        </ul>
+      </div>
+      <div class="term" style="flex:1;"><span class="c"># demo.py • GS-10 (root_checks.json, all 6)</span>
+<span class="k">V1:</span> [<span class="g">0.0</span>, <span class="r">0.0326</span>]    <span class="k">V4:</span> [<span class="g">0.0</span>, <span class="r">0.5321</span>]
+<span class="k">V2:</span> [<span class="g">0.0</span>, <span class="r">0.79</span>]      <span class="k">V5:</span> [<span class="g">0.0</span>, <span class="g">0.0</span>]
+<span class="k">V3:</span> [<span class="g">0.0</span>, <span class="g">0.0</span>]       <span class="k">V6:</span> [<span class="g">0.0</span>, <span class="r">0.5503</span>]</div>
+    </div>
+    <div class="col">
+      <div class="card" style="padding:12px 14px; flex:1; display:flex; flex-direction:column;">
+        <h3>Visual Root Check — V1: p(x) = x³ − 3.5x² + 3.5x − 1</h3>
+        <svg viewBox="0 0 420 220" width="100%" height="210" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+          <!-- Axes -->
+          <line x1="36" y1="120" x2="404" y2="120" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="36" y1="16" x2="36" y2="200" stroke="#cbd5e1" stroke-width="1"/>
+          <text x="398" y="135" font-size="11" fill="#475569">x</text>
+          <text x="12" y="124" font-size="11" fill="#475569">0</text>
+          <!-- Curve x from 0.1 to 2.5 mapped x: 36 + x*140, y: 120 - p(x)*70 -->
+          <!-- points (0.2,-0.432),(0.4,-0.096),(0.5,0),(0.55,0.0326),(0.7,0.078),(1.0,0),(1.3,-0.078),(1.6,-0.168),(1.8,-0.208),(2.0,0),(2.2,0.408),(2.35,0.88) -->
+          <path d="M 64 150 Q 92 127 106 120 Q 116 116 134 114 Q 156 113 176 120 Q 218 135 260 135 Q 290 135 316 120 Q 344 92 365 58"
+                fill="none" stroke="#15803d" stroke-width="3"/>
+          <!-- True roots: 0.5, 1.0, 2.0 -->
+          <circle cx="106" cy="120" r="6" fill="#15803d"/>
+          <circle cx="176" cy="120" r="6" fill="#15803d"/>
+          <circle cx="316" cy="120" r="6" fill="#15803d"/>
+          <!-- Proposed wrong root: 0.55 -->
+          <circle cx="113" cy="109" r="5.5" fill="#c93b3b" stroke="#fff" stroke-width="1.5"/>
+          <text x="113" y="96" text-anchor="middle" font-size="10.5" font-weight="700" fill="#c93b3b">0.55 (≠ 0!)</text>
+          <text x="106" y="140" text-anchor="middle" font-size="10.5" fill="#15803d" font-weight="700">0.5</text>
+          <text x="176" y="140" text-anchor="middle" font-size="10.5" fill="#15803d" font-weight="700">1.0</text>
+          <text x="316" y="140" text-anchor="middle" font-size="10.5" fill="#15803d" font-weight="700">2.0 ✓</text>
+          <text x="220" y="194" text-anchor="middle" font-size="11.5" fill="#52627a">Three sign crossings at 0.5, 1.0, 2.0 — proposed 0.55 misses zero by 0.0326</text>
+        </svg>
+        <p style="font-size:12.5px; color:var(--muted); margin-top:auto;"><strong>Difficulty:</strong> Choosing step density (<code>1299</code>) so closely spaced roots aren't skipped in one step.</p>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Part 5 • Gangula Vignesh (GS-10)</span><span>Slide 24 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 25: GS-16 ==================== -->
+<section class="slide t-p5" data-title="GS-16: The catalogue report: a gear for each mill request" data-speaker="Gangula Vignesh" data-note="Show the killer visual insight: ALL 4 unmatched requests (M05, M10, M15, M20) sit inside the exact 101.1–114.3 m/min dead zone between ratio 1.6 (96 m/min) and ratio 2.0 (120 m/min). Be honest about status: verify.py code for GS-16 is merged; the writeup writeups/GS-16.md received 'Grade: miss' and should be acknowledged plainly.">
+  <div class="s-meta">
+    <span class="pill">Part 5 • Gangula Vignesh • gearshift/verify.py</span>
+    <span class="status warn">Code Merged • Writeup: miss</span>
+  </div>
+  <h2 class="s-title">GS-16, The catalogue report: a gear for each mill request</h2>
+  <p class="s-sub">Matching 25 real rice-mill belt-speed requests to the closest forward gear of a two-way gearbox (±5%).</p>
+  <div class="card" style="padding:14px 16px; margin-bottom:14px;">
+    <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:var(--accent); margin-bottom:6px;">Speed Coverage Gap — All 4 Unmet Requests Fall Between Ratio 1.6 (96 m/min) &amp; Ratio 2.0 (120 m/min)</div>
+    <svg viewBox="0 0 1120 120" width="100%" height="112" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+      <!-- Scale: speed 90..126 mapped x: 40 + (s-90)*28.8 -->
+      <!-- 96 -> x=213, 101.05 -> x=358, 114.29 -> x=740, 120 -> x=904 -->
+      <rect x="40" y="38" width="1036" height="22" rx="11" fill="#e2e8f0"/>
+      <!-- Covered by 1.6 (96 m/min +-5% -> 91.2 to 101.05) -->
+      <rect x="75" y="38" width="283" height="22" rx="11" fill="#15803d" opacity="0.85"/>
+      <!-- Dead zone 101.05 to 114.29 -->
+      <rect x="358" y="38" width="382" height="22" fill="#c93b3b" opacity="0.22" stroke="#c93b3b" stroke-dasharray="5 3"/>
+      <!-- Covered by 2.0 (120 m/min -> >= 114.29) -->
+      <rect x="740" y="38" width="336" height="22" rx="11" fill="#15803d" opacity="0.85"/>
+      <!-- Markers -->
+      <circle cx="213" cy="49" r="6" fill="#0f1b2d"/><text x="213" y="27" text-anchor="middle" font-size="11.5" font-weight="800">r=1.6 (96)</text>
+      <circle cx="904" cy="49" r="6" fill="#0f1b2d"/><text x="904" y="27" text-anchor="middle" font-size="11.5" font-weight="800">r=2.0 (120)</text>
+      <!-- Matched near boundary -->
+      <circle cx="132" cy="49" r="5" fill="#fff" stroke="#0f1b2d" stroke-width="1.5"/><text x="132" y="82" text-anchor="middle" font-size="10.5" fill="#15803d" font-weight="700">M04 (93.2)</text>
+      <circle cx="757" cy="49" r="5" fill="#fff" stroke="#0f1b2d" stroke-width="1.5"/><text x="765" y="82" text-anchor="middle" font-size="10.5" fill="#15803d" font-weight="700">M25 (114.9)</text>
+      <!-- 4 UNMET -->
+      <circle cx="478" cy="49" r="7" fill="#c93b3b"/><text x="470" y="82" text-anchor="middle" font-size="11" fill="#c93b3b" font-weight="800">M20 (105.2)</text>
+      <circle cx="518" cy="49" r="7" fill="#c93b3b"/><text x="530" y="102" text-anchor="middle" font-size="11" fill="#c93b3b" font-weight="800">M15 (106.6)</text>
+      <circle cx="642" cy="49" r="7" fill="#c93b3b"/><text x="630" y="82" text-anchor="middle" font-size="11" fill="#c93b3b" font-weight="800">M05 (110.9)</text>
+      <circle cx="694" cy="49" r="7" fill="#c93b3b"/><text x="698" y="102" text-anchor="middle" font-size="11" fill="#c93b3b" font-weight="800">M10 (112.7)</text>
+      <text x="549" y="54" text-anchor="middle" font-size="11" font-weight="800" fill="#991b1b">DEAD ZONE: 101.1 – 114.3 m/min</text>
+    </svg>
+  </div>
+  <div class="grid-2">
+    <div class="col">
+      <div class="card">
+        <h3>What I Built (<code>GS-16</code>)</h3>
+        <ul class="pts sm">
+          <li><code>best_gear</code>: searches only <code>two_way</code> gearboxes &amp; forward gears (<code>r &gt; 0</code>) within <code>MATCH_LIMIT = 5%</code>.</li>
+          <li><code>match_requests</code> &amp; <code>unmet_requests</code>: maps all 25 requests or returns <code>None</code>.</li>
+          <li><strong>Status note:</strong> <code>verify.py</code> code is merged; companion writeup <code>writeups/GS-16.md</code> was graded <em>miss</em> (noted honestly).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h3>Result &amp; Difficulty</h3>
+        <ul class="pts sm">
+          <li><strong>21 / 25 matched (84.0%)</strong>; <strong>4 unmet:</strong> <code>M05, M10, M15, M20</code>.</li>
+          <li><strong>Difficulty:</strong> Preserving catalogue tie-break order (first minimum gap wins).</li>
+          <li><strong>Recommendation:</strong> Adding a single forward ratio <strong><code>1.8</code></strong> (108 m/min) covers all 4 unmet requests → <strong>100%</strong>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Part 5 • Gangula Vignesh (GS-16)</span><span>Slide 25 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 26: PART 5 ACHIEVED ==================== -->
+<section class="slide t-p5" data-title="What Gangula Vignesh's part achieved" data-speaker="Gangula Vignesh" data-note="Summarize Part 5: plain-English explanation, two-way root verification, and instant 25-request catalogue matching showing the exact speed gap. Transition into the live demo.">
+  <div class="s-meta">
+    <span class="pill">Part 5 Summary • Gangula Vignesh</span>
+    <span class="status ok">gearshift/verify.py</span>
+  </div>
+  <h2 class="s-title">What Gangula Vignesh's part achieved</h2>
+  <p class="s-sub">Turned math outputs into verified answers, shop-floor clarity, and a concrete catalogue gap analysis.</p>
+  <div class="chain">
+    <div class="node"><div class="tid">GS-5</div><div class="tdesc">Plain-English note for Imran</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="tid">GS-10</div><div class="tdesc">Residual &amp; sign-change checks</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="tid">GS-16</div><div class="tdesc">Match 25 mill requests (±5%)</div></div>
+  </div>
+  <div class="grid-2" style="margin-top:16px;">
+    <div class="col">
+      <div class="hero" style="flex:1;">
+        <div class="big">21 / 25</div>
+        <div class="lbl">Client impact: <strong>84% of mill requests</strong> are matched immediately with zero hand math — and the 4 unmet requests pinpoint one exact speed gap (<strong>101.1–114.3 m/min</strong>).</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h3>Run Part 5 Live</h3>
+        <div class="term"><span class="g">$</span> python demo.py verify
+<span class="c"># Or double-click RUN_DEMO_WINDOWS.bat</span>
+<span class="c"># Press N → type: verify</span></div>
+      </div>
+      <div class="card" style="flex:1;">
+        <h3>Next: Whole-Project Live Demo</h3>
+        <p style="font-size:15px; line-height:1.45; color:var(--muted);">
+          We will now run <code>python demo.py</code> across all 5 parts end-to-end on GearShift's data files.
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Part 5 Summary • Gangula Vignesh</span><span>Slide 26 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 27: LIVE DEMO ==================== -->
+<section class="slide dark t-proj" data-title="Live demo" data-speaker="Team LG-7" data-note="Switch to your terminal or double-click RUN_DEMO_WINDOWS.bat to run all 15 steps live. If a part ever raises an error or isn't finished, demo.py prints a message and moves on cleanly.">
+  <div class="s-meta">
+    <span class="pill">Closing • Live Demo</span>
+    <span class="status ok">15 Demo Steps</span>
+  </div>
+  <h2 class="s-title">Live demo</h2>
+  <p class="s-sub">Running all 5 parts in order directly against GearShift's read-only files in <code>data/</code>.</p>
+  <div class="grid-2-even" style="align-items:center;">
+    <div class="term" style="font-size:14.5px; padding:22px 24px; line-height:1.75;">
+<span class="c"># Option 1: Double-click</span>
+<span class="k">RUN_DEMO_WINDOWS.bat</span>   <span class="c">(auto-runs in 10 s)</span>
+
+<span class="c"># Option 2: Run everything from terminal</span>
+<span class="g">$</span> python demo.py
+
+<span class="c"># Option 3: Run one member's part</span>
+<span class="g">$</span> python demo.py gearboxes
+<span class="g">$</span> python demo.py reciprocal
+<span class="g">$</span> python demo.py substitution
+<span class="g">$</span> python demo.py transforms
+<span class="g">$</span> python demo.py verify
+
+<span class="c"># Check completion + tests</span>
+<span class="g">$</span> python check_project.py</div>
+    <div class="col">
+      <div class="card">
+        <h3>What the Demo Guarantees</h3>
+        <ul class="pts sm">
+          <li>Every step calls the team's own code on real files in <code>data/</code>.</li>
+          <li>Each step has a 60-second safety timeout so the demo never hangs.</li>
+          <li>Any unfinished ticket prints <code>"not written yet"</code> and carries on to the next step.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Parts Order</h3>
+        <p style="font-size:14px; color:#cbd5e1; line-height:1.7;">
+          1. <code>gearboxes</code> → 2. <code>reciprocal</code> → 3. <code>substitution</code> → 4. <code>transforms</code> → 5. <code>verify</code>
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>GearShift • Live Demo</span><span>Slide 27 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 28: RESULTS AND LIMITS ==================== -->
+<section class="slide t-proj" data-title="Results and limits" data-speaker="Bezawada Satya Rugved" data-note="Numbers pulled straight from writeups/GS-17.md. Be clear and candid about both what works today and the mechanical/tolerance limits GearShift must know before deploying to production.">
+  <div class="s-meta">
+    <span class="pill">Closing • Results &amp; Limits (GS-17)</span>
+    <span class="status ok">Client Summary</span>
+  </div>
+  <h2 class="s-title">Results and limits</h2>
+  <p class="s-sub">Numbers taken straight from our final report (<code>writeups/GS-17.md</code>).</p>
+  <div class="grid-3" style="margin-bottom:16px;">
+    <div class="hero" style="padding:18px;">
+      <div class="big">32 / 40</div>
+      <div class="lbl">Catalogue gearboxes verified two-way (80%); 8 flagged</div>
+    </div>
+    <div class="hero" style="padding:18px;">
+      <div class="big">21 / 25</div>
+      <div class="lbl">Mill requests matched within ±5% (84.0%); 4 in 101–114 m/min gap</div>
+    </div>
+    <div class="hero" style="padding:18px;">
+      <div class="big">4 / 12</div>
+      <div class="lbl">Supplier proposals rejected (non-real complex roots)</div>
+    </div>
+  </div>
+  <div class="grid-2-even">
+    <div class="card">
+      <h3>What GearShift Can Do Now</h3>
+      <ul class="pts sm">
+        <li>Audit the entire catalogue automatically instead of by hand.</li>
+        <li>Design guaranteed two-way gearboxes from forward speeds only.</li>
+        <li>Reject impossible supplier proposals before placing orders.</li>
+        <li>Answer rice-mill speed quotes with verified ±5% matches.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Limits (Honest Caveats)</h3>
+      <ul class="pts sm">
+        <li>Does <strong>not</strong> model torque, wear, heat, lubrication, or manufacturing defects.</li>
+        <li>Fixed tolerances (<code>PAIR=0.001</code>, <code>COEF=1e-6×max|c|</code>) mean near-boundary gearboxes can still flip.</li>
+        <li>Speed matching ignores stock availability, cost, and delivery schedule.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="s-foot"><span>GearShift • Results and limits</span><span>Slide 28 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 29: CONCLUSION AND FUTURE WORK ==================== -->
+<section class="slide t-proj" data-title="Conclusion and future work" data-speaker="Team LG-7" data-note="Share what the team learned mathematically and collaboratively, concrete engineering fixes we spotted during review, and what data we would ask GearShift for in Phase 2.">
+  <div class="s-meta">
+    <span class="pill">Closing • Conclusion</span>
+    <span class="status ok">Next Steps</span>
+  </div>
+  <h2 class="s-title">Conclusion and future work</h2>
+  <p class="s-sub">From Theory of Equations in the classroom to a working tool for GearShift Conveyors.</p>
+  <div class="grid-3" style="flex:1;">
+    <div class="card">
+      <h3>What We Learned</h3>
+      <ul class="pts sm">
+        <li>Polynomial symmetry encodes a physical two-way constraint cleanly.</li>
+        <li><code>y = x + 1/x</code> turns degree 4 &amp; 6 gearboxes into solvable quadratics &amp; cubics.</li>
+        <li>Tolerances matter: real floats need <code>COEF_TOL</code>, <code>PAIR_TOL</code>, and <code>IMAG_TOL</code>.</li>
+        <li>Saying "no" honestly (GS-11) builds client trust.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>What We Would Build Next</h3>
+      <ul class="pts sm">
+        <li>Add a new two-way gearbox with ratio <strong><code>1.8</code></strong> (108 m/min) to close all 4 unmet mill requests (84% → 100%).</li>
+        <li>Clean up code-review items: unify <code>kind_of</code> tolerance in <code>reciprocal.py</code>, fix <code>false → False</code> in <code>transforms.py</code>, expand pytest suite beyond smoke tests.</li>
+        <li>Re-run full acceptance suite &amp; finalize <code>GS-16.md</code> report.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Needed From GearShift</h3>
+      <ul class="pts sm">
+        <li>Torque limits, load profiles, and duty-cycle specs for every gearbox.</li>
+        <li>Updated tolerance policy for near-boundary catalogue ratios.</li>
+        <li>Mechanical sign-off criteria, stock levels, cost, and lead times.</li>
+        <li>Owner confirmation on the 4 unmet requests (<code>M05, M10, M15, M20</code>).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="s-foot"><span>GearShift • Conclusion &amp; future work</span><span>Slide 29 / 30</span></div>
+</section>
+
+<!-- ==================== SLIDE 30: THANK YOU ==================== -->
+<section class="slide dark t-proj" data-title="Thank you and questions" data-speaker="Team LG-7" data-note="Thank the evaluators and invite questions. Mention that any teammate can jump straight to their section in gearshift/ or their writeup in writeups/ if asked about implementation details.">
+  <div class="s-meta">
+    <span class="pill">Team LG-7 • Closing</span>
+    <span class="status ok">Q &amp; A</span>
+  </div>
+  <div style="flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
+    <h1 class="title-main" style="font-size:64px;">Thank you!</h1>
+    <p style="font-size:24px; color:#fbbf24; font-weight:600; margin-bottom:28px;">Questions &amp; Discussion</p>
+    <div class="card" style="max-width:980px; width:100%; padding:18px 26px;">
+      <div style="font-size:13px; text-transform:uppercase; letter-spacing:0.1em; color:#94a3b8; font-weight:700; margin-bottom:10px;">GearShift: the two-way gearbox engine • Team LG-7</div>
+      <div style="font-size:17px; color:#f1f5f9; font-weight:600; line-height:1.7;">
+        Bezawada Satya Rugved (Lead) &nbsp;•&nbsp; B Ravi Teja &nbsp;•&nbsp; Agolu Sai Charan &nbsp;•&nbsp; Kyama Ramacharan Teja &nbsp;•&nbsp; Gangula Vignesh
+      </div>
+      <div style="font-size:13px; color:#94a3b8; margin-top:10px;">
+        Code: <code>gearshift/</code> &nbsp;•&nbsp; Writeups: <code>writeups/</code> &nbsp;•&nbsp; Demo: <code>python demo.py</code>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>GearShift Conveyors Pvt. Ltd. • LG-7</span><span>Slide 30 / 30</span></div>
+</section>
+
+</div><!-- /stage -->
+
+<!-- Speaker Notes Drawer -->
+<div id="notes">
+  <h4>Speaker Notes — <span id="notes-who"></span></h4>
+  <div id="notes-body"></div>
+</div>
+
+<!-- Overview Grid -->
+<div id="overview">
+  <div style="max-width:1400px; margin:0 auto 14px auto; display:flex; justify-content:space-between; align-items:center; color:#f1f5f9;">
+    <strong style="font-size:16px;">All 30 Slides — Click any slide to jump</strong>
+    <button onclick="toggleOverview()" style="background:#e59822;color:#0f1b2d;border:none;border-radius:6px;padding:6px 14px;font-weight:700;cursor:pointer;">Close (G / Esc)</button>
+  </div>
+  <div id="ov-grid"></div>
+</div>
+
+<!-- Control Bar -->
+<div id="bar">
+  <div class="group">
+    <button onclick="prev()">◀ Prev</button>
+    <span id="counter" style="min-width:74px; text-align:center; font-weight:700;">1 / 30</span>
+    <button onclick="next()">Next ▶</button>
+    <div id="progress"><div id="prog-fill"></div></div>
+  </div>
+  <div id="bar-title" style="font-size:12.5px; color:#94a3b8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:36vw;">Title</div>
+  <div class="group">
+    <button id="btn-notes" onclick="toggleNotes()">Notes (N)</button>
+    <button id="btn-ov" onclick="toggleOverview()">Grid (G)</button>
+    <button onclick="toggleFull()">Fullscreen (F)</button>
+    <button onclick="window.print()">Print / PDF</button>
+  </div>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let idx = 0;
+
+  const counter = document.getElementById('counter');
+  const progFill = document.getElementById('prog-fill');
+  const barTitle = document.getElementById('bar-title');
+  const notesBox = document.getElementById('notes');
+  const notesWho = document.getElementById('notes-who');
+  const notesBody = document.getElementById('notes-body');
+  const overview = document.getElementById('overview');
+  const ovGrid = document.getElementById('ov-grid');
+
+  // Build overview cards
+  slides.forEach((s, i) => {
+    const el = document.createElement('div');
+    el.className = 'ov-item';
+    el.innerHTML = `<div class="ov-n">Slide ${i + 1}</div><div class="ov-t">${s.dataset.title}</div><div class="ov-s">${s.dataset.speaker || ''}</div>`;
+    el.onclick = () => { go(i); toggleOverview(false); };
+    ovGrid.appendChild(el);
+  });
+
+  function go(n) {
+    idx = Math.max(0, Math.min(total - 1, n));
+    slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+    const cur = slides[idx];
+    counter.textContent = `${idx + 1} / ${total}`;
+    progFill.style.width = `${((idx + 1) / total) * 100}%`;
+    barTitle.textContent = `${cur.dataset.title}  •  ${cur.dataset.speaker || ''}`;
+    notesWho.textContent = cur.dataset.speaker || '';
+    notesBody.textContent = cur.dataset.note || 'No notes for this slide.';
+    Array.from(ovGrid.children).forEach((c, i) => c.classList.toggle('current', i === idx));
+  }
+
+  function next() { go(idx + 1); }
+  function prev() { go(idx - 1); }
+
+  function toggleNotes() {
+    const open = notesBox.classList.toggle('open');
+    document.getElementById('btn-notes').classList.toggle('active', open);
+  }
+  function toggleOverview(force) {
+    const open = typeof force === 'boolean' ? force : !overview.classList.contains('open');
+    overview.classList.toggle('open', open);
+    document.getElementById('btn-ov').classList.toggle('active', open);
+  }
+  function toggleFull() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+      if (!overview.classList.contains('open')) { e.preventDefault(); next(); }
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      if (!overview.classList.contains('open')) { e.preventDefault(); prev(); }
+    } else if (e.key === 'Home') { go(0); }
+    else if (e.key === 'End') { go(total - 1); }
+    else if (e.key === 'n' || e.key === 'N') { toggleNotes(); }
+    else if (e.key === 'g' || e.key === 'G') { toggleOverview(); }
+    else if (e.key === 'f' || e.key === 'F') { toggleFull(); }
+    else if (e.key === 'Escape') { toggleOverview(false); notesBox.classList.remove('open'); document.getElementById('btn-notes').classList.remove('active'); }
+  });
+
+  go(0);
+</script>
+</body>
+</html>

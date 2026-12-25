@@ -1,0 +1,49 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run the whole project",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/demo.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Run one part",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/demo.py",
+      "args": [
+        "${input:part}"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Check the project (functions and tests)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/check_project.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ],
+  "inputs": [
+    {
+      "id": "part",
+      "type": "pickString",
+      "description": "Which part?",
+      "options": [
+        "gearboxes",
+        "reciprocal",
+        "substitution",
+        "transforms",
+        "verify"
+      ]
+    }
+  ]
+}

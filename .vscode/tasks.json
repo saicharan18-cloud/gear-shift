@@ -1,0 +1,71 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Install NumPy (once)",
+      "type": "shell",
+      "command": "python -m pip install numpy pytest",
+      "windows": {
+        "command": "py -3 -m pip install numpy pytest"
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Run the whole project",
+      "type": "shell",
+      "command": "python demo.py",
+      "windows": {
+        "command": "py -3 demo.py"
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Run one part",
+      "type": "shell",
+      "command": "python demo.py ${input:part}",
+      "windows": {
+        "command": "py -3 demo.py ${input:part}"
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Check the project (functions and tests)",
+      "type": "shell",
+      "command": "python check_project.py",
+      "windows": {
+        "command": "py -3 check_project.py"
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "part",
+      "type": "pickString",
+      "description": "Which part?",
+      "options": [
+        "gearboxes",
+        "reciprocal",
+        "substitution",
+        "transforms",
+        "verify"
+      ]
+    }
+  ]
+}
